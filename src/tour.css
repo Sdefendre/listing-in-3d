@@ -123,9 +123,16 @@
   padding-left: 12px;
   height: 44px;
 }
+/* All leaders sit behind all labels, even when the floor is crowded. */
+.markers {
+  position: absolute;
+  inset: 0;
+  isolation: isolate;
+  pointer-events: none;
+}
 .markers button {
   position: absolute;
-  translate: -50% -50%;
+  pointer-events: auto;
   padding: 6px 12px 6px 6px;
   gap: 6px;
   border-radius: 24px;
@@ -173,21 +180,8 @@
   background: var(--green);
   border-radius: 50%;
 }
-.markers button:before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background: inherit;
-  z-index: -1;
-  border-radius: inherit;
-}
-.markers button i {
-  z-index: -2;
-}
 .markers button:hover,
 .markers button:focus-visible {
-  transform: translateY(-3px);
-  z-index: 1;
   color: var(--green);
   background: #effff7;
 }

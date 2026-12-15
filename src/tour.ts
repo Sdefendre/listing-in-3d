@@ -88,14 +88,18 @@ function buildTour(
   let timer: number | undefined
   let planOpen = false
 
+  const obstacles = all('.levels, .moods, .plans, .hints, .tools', dialog)
   function positionPins() {
     if (markers.hidden) return
     const occupied: number[][] = []
     const w = canvas.clientWidth,
       h = canvas.clientHeight
     const phone = w <= 700 && h > 540
-    const top = phone ? (floors.length > 1 ? 184 : 132) : 84
-    if (w > 1100 && h > 690) occupied.push([0, h - 275, 185, h])
+    const top = phone ? 132 : h <= 540 ? 70 : 84
+    for (const el of obstacles) {
+      const box = el.getBoundingClientRect()
+      if (box.width) occupied.push([box.left - 4, box.top - 4, box.right + 4, box.bottom + 4])
+    }
     // Try a short leader first. Move the label, keeping its tip on the room.
     const sizes = pins.map((button) => [button.offsetWidth, button.offsetHeight])
     for (const [i, button] of pins.entries()) {
@@ -114,8 +118,8 @@ function buildTour(
         )
           return false
         occupied.push([cx - radius - 4, cy - bh / 2 - 5, cx + radius + 4, cy + bh / 2 + 5])
-        button.style.left = cx + 'px'
-        button.style.top = cy + 'px'
+        button.style.left = cx - radius + 'px'
+        button.style.top = cy - bh / 2 + 'px'
         const leader = button.lastElementChild as HTMLElement
         leader.style.height = Math.hypot(dx, dy) + 'px'
         leader.style.transform = 'rotate(' + Math.atan2(dx, -dy) + 'rad)'
@@ -131,6 +135,11 @@ function buildTour(
             const shift = side * (radius + reach / 2)
             if (fit(shift, -reach) || fit(shift, reach) || fit(shift, 0)) return true
           }
+        }
+        // Landscape phones have space beside the model even when a row is full.
+        const dy = Math.min(h - 82 - bh / 2, Math.max(top + bh / 2, y)) - y
+        for (let dx = radius + 16; dx <= 220; dx += 16) {
+          if (fit(-dx, dy) || fit(dx, dy)) return true
         }
         return false
       }
