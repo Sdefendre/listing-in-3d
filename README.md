@@ -19,7 +19,7 @@ npm ci
 npm run dev
 ```
 
-For a production preview, run these commands and open the local URL printed by Vite.
+For a production preview, run these commands and open the local URL printed by Vite. Run the privacy check with a clean staging state or stage the complete contents of each edited file. The checker rejects partially staged files.
 
 ```sh
 npm run privacy
