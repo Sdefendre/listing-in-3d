@@ -166,7 +166,7 @@ export default {
     ),
     stop(
       'Pool and lake',
-      'The private screened pool faces southwest. Look past the edge of the deck for the lake.',
+      'The screened pool overlooks the lake beyond the deck.',
       ['pool', 'deck', 'sunset'],
       [-6, -12, 12, 4.1],
       [-2.62, 1.11, -5.62, 22, -1, 72, 1.5],

@@ -12,7 +12,10 @@ const staged = new Set(git('diff', '--cached', '--name-only', '-z').split('\0').
 const markers = [
   ['listing link', /airbnb(?:\.|%2e)com(?:\/|%2f|\b)/i],
   ['personal name', new RegExp('ale' + 'na', 'i')],
-  ['community', new RegExp('hamp' + 'ton[\\W_]*lakes?', 'i')],
+  ['personal name', new RegExp('kris' + 'ten', 'i')],
+  ['community', new RegExp('hamp' + 'ton', 'i')],
+  ['locality', new RegExp('daven' + 'port', 'i')],
+  ['locality', new RegExp('kissim' + 'mee', 'i')],
   ['source host', new RegExp('mus' + 'cache', 'i')],
   // Both new identifiers have 18 digits. Reject the whole class, including
   // grouped digits, without putting the private identifiers in the repository.
@@ -21,6 +24,7 @@ const markers = [
   ['degrees', /\d{1,3}°\s*\d{1,2}['′]|\d+\.\d+°\s*[NSEW]\b/i],
   ['location tag', /\b(?:lat(?:itude)?|lon(?:gitude)?|lng)\b["']?\s*[:=]\s*["']?[-+]?\d/i],
 ]
+const precisionClaim = new RegExp('\\bex' + 'act\\b', 'i')
 let failures = 0
 function reject(reason, index) {
   console.error(`Privacy check failed in file #${index + 1} (git ls-files order): ${reason}`)
@@ -39,6 +43,7 @@ for (const [i, path] of paths.entries()) {
   const data = readFileSync(path)
   const content = path + '\n' + data.toString('utf8')
   for (const [reason, pattern] of markers) if (pattern.test(content)) reject(reason, i)
+  if (!data.includes(0) && precisionClaim.test(content)) reject('unsupported precision claim', i)
   if (
     /\.(?:webp|png|jpe?g|gif|heic|avif|tiff?|svg|bmp|ico|mp4|mov)$/i.test(path) ||
     /^(?:\xff\xd8|\x89PNG|RIFF....WEBP|GIF8|II\*|MM\x00)/s.test(data.toString('latin1', 0, 12))
@@ -77,5 +82,5 @@ if (media.length) {
   }
 }
 if (failures) process.exit(1)
-console.log(`PASS  ${paths.length} files checked for listing references and coordinates`)
+console.log(`PASS  ${paths.length} files checked for private details and unsupported claims`)
 console.log(`PASS  ExifTool checked ${media.length} media files. No EXIF, GPS, XMP, IPTC, ICC or personal video tags found.`)

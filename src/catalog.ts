@@ -37,7 +37,7 @@ export const stays: Summary[] = [
     facts: ['8 guests', '5 bedrooms', '7 beds', '4 baths'],
     description: 'A sunset view across the lake, two themed twin rooms and a poolside lanai.',
     about:
-      'Glass doors open from the lounge onto a screened deck. The private pool faces southwest across the lake. Two bedrooms are downstairs. Upstairs, a queen room with Paris prints shares the floor with Mickey and Minnie and Harry Potter twin rooms. The games room has a pool table, air hockey, arcade basketball and a Simpsons cabinet.',
+      'Glass doors open from the lounge onto a screened deck. The private pool overlooks the lake. Two bedrooms are downstairs. Upstairs, a queen room with Paris prints shares the floor with Mickey and Minnie and Harry Potter twin rooms. The games room has a pool table, air hockey, arcade basketball and a Simpsons cabinet.',
     highlights: [
       ['waves', 'Private pool', 'Lake view'],
       ['games', 'Games room', 'Pool and arcade'],
