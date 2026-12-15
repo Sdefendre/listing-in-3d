@@ -1,5 +1,9 @@
 import * as T from 'three'
 import { Kit, half, white, ink, oak, glass, lamp } from './kit'
+import { groundCover, palm } from './outdoors'
+import { reflect } from './reflections'
+import { relief, finish, metal } from './surface'
+import { cushion, cloth } from './textiles'
 import { legs, plant } from './fittings'
 import type { Level, Sample } from './levels'
 
@@ -7,24 +11,12 @@ function lounger(k: Kit, blue: boolean) {
   legs(k, .57, 1.54, .246, blue ? ink : white)
   k.box(blue ? '#5f646e' : '#dbd8ce', 0, .276, .2, .68, .069, 1.342, .027)
   k.box(blue ? '#5f646e' : '#dbd8ce', 0, .543, -.68, .68, .073, .824, .027).rotation.x = .79
-  k.box(white, 0, .345, .47, .591, .059, .31, .025)
-}
-
-function palm(k: Kit, h: number) {
-  k.tube('#947052', 0, h / 2, 0, .097, h, .14)
-  for (let i = 0; i < 10; i++) {
-    const frond = k.at(0, h, 0, i * 2.4)
-    for (let j = 0; j < 5; j++)
-      frond.ball(
-        ['#65883a', '#96a849', '#547338'][i % 3],
-        .21 + j * .31,
-        .12 + j * .133 - j * j * .054 + .095 * (i % 3),
-        0,
-        .364,
-        .049,
-        .185 - j * .016,
-      ).rotation.z = .52 - j * .29
+  for (const x of [-.305, .305]) {
+    k.beam(white, [x, .242, -.423], [x, .83, -.979], .021)
+    k.beam(white, [x, .247, -.451], [x, .25, .864], .021)
+    k.beam(white, [x, .108, -.739], [x, .457, -.661], .018)
   }
+  k.box(white, 0, .345, .47, .591, .059, .31, .025)
 }
 
 function water(k: Kit, s: Sample, lake: boolean) {
@@ -35,11 +27,41 @@ function water(k: Kit, s: Sample, lake: boolean) {
   curve.bezierCurveTo(4, -2.5, lake ? 1.6 : 2.8, -1.12, 0, -1.59)
   curve.bezierCurveTo(-2.52, -2.01, -4, -1.68, -4, 0)
   const points = curve.getPoints(14)
-  const waves = s('water', .5, .85, .19, 1.21)
-  waves.map!.wrapS = waves.map!.wrapT = T.RepeatWrapping
-  waves.emissive.set('#034f62')
-  waves.metalness = .13
+  const waves = relief(s('water', .43, .68, .18, 1.04), 'ripples', .47, .61, .29)
+  waves.emissive.set('#014454')
+  waves.customProgramCacheKey = () => 'pool-bed'
+  // Approximate the ray's intersection with a 1.1 m deep floor.
+  // Distort a second sample at a different scale to break up repeats.
+  waves.onBeforeCompile = (shader) => {
+    shader.fragmentShader = shader.fragmentShader.replace(
+      '#include <map_fragment>',
+      `
+      vec2 slope=texture2D(normalMap,vNormalMapUv).rg*2.-1.;
+      vec3 incident=normalize(site-cameraPosition);
+      vec3 bent=refract(incident,normalize(vec3(.14*slope.x,1.,.14*slope.y)),.751);
+      vec2 bed=vMapUv+vec2(.43,-.68)*bent.xz*(1.1/max(.45,-bent.y));
+      vec3 dye=mix(texture2D(map,bed).rgb,texture2D(map,bed.yx*.63+.19).rgb,.48);
+      vec2 p=bed*31.;
+      float focus=sin(p.x+2.*sin(p.y*.68))+cos(p.y+1.8*sin(p.x*.72));
+      float lines=pow(1.-min(1.,abs(focus)),6.);
+      diffuseColor.rgb*=mix(dye,vec3(.002,.28,.51),.51)+lines*vec3(.08,.19,.21);
+    `,
+    )
+  }
   const geo = new T.ShapeGeometry(curve, 14)
+  const panel = reflect(k, geo.clone(), 0, .035, 0, ['pool', 'lanai'], lake ? .31 : .21)
+  panel.rotation.x = -half
+  const shader = panel.material as T.ShaderMaterial
+  shader.uniforms.rippleMap = { value: waves.normalMap }
+  shader.vertexShader =
+    'varying vec2 waterUv;\n' +
+    shader.vertexShader.replace('vUv = textureMatrix', 'waterUv=uv; vUv = textureMatrix')
+  shader.fragmentShader =
+    'varying vec2 waterUv; uniform sampler2D rippleMap;\n' +
+    shader.fragmentShader.replace(
+      'texture2DProj( tDiffuse, vUv )',
+      'texture2D(tDiffuse,vUv.xy/vUv.w+(texture2D(rippleMap,waterUv*vec2(.47,.61)).rg-.5)*vec2(.011,.024))',
+    )
   k.part(geo, waves, 0, .032, 0).rotation.x = -half
   for (let i = 1; i < points.length; i++) {
     const a = points[i - 1],
@@ -55,7 +77,10 @@ function water(k: Kit, s: Sample, lake: boolean) {
 export function poolside(l: Level, s: Sample, lake: boolean) {
   const k = l.base,
     shell = l.high
-  k.box(lake ? '#e3cfae' : '#ded9d3', 0, -.056, -8.55, 14, .128, 7.1)
+  const paving = groundCover(lake ? '#deccac' : '#c9c5c1', 'stone', 7, 4)
+  const lawn = groundCover('#79a543', 'grass', 7, 2)
+  for (let i = -3; i <= 3; i++) k.box('#948d82', i * 2, .012, -8.55, .009, .002, 7)
+  k.box(paving, 0, -.056, -8.55, 14, .128, 7.1)
   water(k.at(lake ? .8 : 0, 0, -9.56), s, lake)
   for (const x of [-6.82, 6.82]) {
     for (let i = 0; i < 4; i++) k.box(white, x, 1.2, -5.07 - i * 2.26, .052, 2.4, .055)
@@ -68,34 +93,68 @@ export function poolside(l: Level, s: Sample, lake: boolean) {
     shell.beam(white, [x, 3.34, -10.37], [x, 3.34, -6.2], .038)
     shell.beam(white, [x, 3.34, -6.2], [x, 2.67, -5], .038)
   }
+  for (const side of [-1, 1]) {
+    k.box(white, side * 6.82, .763, -8.46, .039, .042, 6.86)
+    for (const z of [-11.85, -5.08]) shell.beam(metal, [side * 6.82, .1, z], [side * 4.86, 2.4, z], .009)
+    shell.beam(metal, [side * 6.82, 2.4, -11.85], [side * 4.86, 3.34, -10.37], .011)
+  }
   for (const y of [.763, 2.4]) k.box(white, 0, y, -11.85, 13.7, .059, .057)
   for (const z of [-10.37, -8.25, -6.2]) shell.box(white, 0, 3.34, z, 13.69, .059, .056)
   for (const x of [-6.65, 6.65]) k.box('#78954c', x, -.051, -8.6, .59, .188, 7.03)
   if (lake) {
-    shell.box('#80a647', 0, -.24, -8, 58, .08, 12)
+    shell.box(lawn, 0, -.24, -8, 58, .08, 12)
     for (const x of [-8.2, 8.2])
       for (let i = 0; i < 12; i++)
         shell.ball('#456f37', x, .4, -4 - i * .71, .951, .761 + (i % 3) * .153, .949)
     for (const x of [-11, -9, 10]) palm(shell.at(x, 0, -13.5), 3.93)
-    k.box('#93ae55', 0, -.094, -12.59, 14, .146, 1.05)
-    k.box('#529ba9', 0, -.16, -13.63, 14, .185, 1.08)
-    shell.box('#7ea34d', 0, -.145, -14, 54, .1, 2.61)
-    shell.box('#559bae', 0, -.166, -23, 52, .11, 16)
+    const lakeWater = relief(
+      new T.MeshStandardMaterial({ color: '#4d91a5', roughness: .21, metalness: .36 }),
+      'ripples',
+      11,
+      8,
+      .45,
+    )
+    k.box(lawn, 0, -.094, -12.59, 14, .146, 1.05)
+    k.box(lakeWater, 0, -.16, -13.63, 14, .185, 1.08)
+    shell.box(lawn, 0, -.145, -14, 54, .1, 2.61)
+    shell.box(lakeWater, 0, -.166, -23, 52, .11, 16)
+    for (const x of [-13, -11, -6.8, .8, 4.2, 7.8, 9, 14])
+      palm(shell.at(x, 0, -27.4), 1.96 + .4 * Math.sin(x))
     for (let i = 0; i < 40; i++) shell.ball('#476742', i - 20, 0, -29, 1.6, .66 + (i % 4) * .19, 1.24)
     for (const x of [-5.9, 6.2]) palm(k.at(x, 0, -12.54), 3.35)
-    for (const x of [-5.63, -4.65, -3.67, -2.69]) lounger(k.at(x, 0, -7.29, Math.PI), false)
+    for (const x of [-5.63, -4.65, -3.67]) lounger(k.at(x, 0, -7.47, Math.PI - .29), false)
+    lounger(k.at(-4.64, 0, -9.49, half), false)
     for (let i = 0; i < 11; i++) k.ball('#5c853d', 6.58, .562, -5.77 - i * .565, .45, .692, .576)
-    const tab = k.at(.66, 0, -6.43)
+    const tab = k.at(.57, 0, -6.54)
     legs(tab, 1.542, .804, .76)
     tab.box(glass, 0, .803, 0, 1.804, .079, .963, .034)
-    tab.tube(white, 0, 1.1, 0, .026, 2.2)
+    tab.tube('#655449', 0, 1.19, 0, .026, 2.38)
+    for (let i = 0; i < 8; i++) {
+      const rib = tab.at(0, 0, 0, (i * Math.PI) / 4)
+      rib.beam('#655449', [0, 2.326, 0], [1.32, 1.915, 0], .018)
+      rib.beam('#655449', [0, 1.91, 0], [.632, 2.128, 0], .013)
+    }
     tab.tube('#29b8b3', 0, 2.15, 0, .11, .446, 1.33, 8)
     for (const x of [-.69, 0, .69])
       for (const sign of [-1, 1]) {
         const chair = tab.at(x, 0, sign * .714, sign < 0 ? 0 : Math.PI)
-        legs(chair, .38, .36, .45)
-        chair.box('#ab9a87', 0, .45, 0, .449, .054, .44)
-        chair.ring(ink, 0, .699, -.19, .223, .019)
+        const frame = finish('#887867', 'steel', .44)
+        legs(chair, .406, .378, .438, '#847064')
+        chair.box(cloth('#bdab94'), 0, .45, 0, .461, .067, .452, .032)
+        for (const sign of [-1, 1]) {
+          chair.beam(frame, [sign * .21, .42, -.19], [sign * .22, .939, -.274], .017)
+          chair.beam(frame, [sign * .21, .44, .169], [sign * .21, .634, .169], .013)
+          chair.beam(frame, [sign * .21, .634, .18], [sign * .21, .634, -.23], .018)
+          for (let j = 0; j < 6; j++)
+            chair.beam(
+              frame,
+              [sign * (j - 3) * .065, .49, -.206],
+              [sign * (3 - j) * .065, .931, -.275],
+              .008,
+            )
+        }
+        chair.box(frame, 0, .936, -.274, .463, .032, .035)
+        chair.box(frame, 0, .508, -.212, .463, .035, .035)
       }
   } else {
     for (let i = 0; i < 5; i++)
@@ -126,22 +185,64 @@ export function poolside(l: Level, s: Sample, lake: boolean) {
       shell.box(white, x, 1.44, -5.224, .04, 1.56, .026)
     }
     const patio = k.at(-4.88, 0, -6.454)
-    patio.box('#508928', 0, .053, 0, 4, .072, 2.864)
+    patio.box(lawn, 0, .053, 0, 4, .072, 2.864)
     patio.box(s('wicker', 3, 1), -.08, .287, -.941, 2.561, .392, .921, .056)
     patio.box(s('wicker', 3, 1), -.08, .68, -1.32, 2.561, .732, .185, .056)
     patio.box('#eee3d8', -.08, .524, -.845, 2.335, .169, .685, .08)
     patio.box('#eee3d8', -.08, .811, -1.23, 2.319, .513, .244, .098)
-    for (const x of [-.91, .79]) patio.box('#28337b', x, .849, -1.041, .435, .452, .165, .076)
+    for (const x of [-.91, .79]) cushion(patio, x, .849, -1.041, .474, .423, '#28337b', x * .19)
+    cushion(patio, -.43, .765, -.98, .589, .274, '#bfa271')
+    const siding = finish('#77b6cf', 'plaster')
+    patio.box(siding, 1.768, 1.33, .972, 1.732, 2.66, .192)
+    const sign = patio.at(1.567, 1.68, .861, Math.PI)
+    for (let i = 0; i < 5; i++)
+      sign.box(i % 2 ? '#5f828a' : oak, 0, -i * .113, 0, .476 - .02 * i, .097, .042, .009)
+    for (const side of [-1, 1]) sign.beam(ink, [0, .235, 0], [side * .2, 0, 0], .007)
+    const tv = patio.at(-.391, 2.19, 1.134, Math.PI)
+    tv.root.rotation.x = .206
+    tv.box(ink, 0, 0, 0, .84, .49, .062)
+    tv.face(finish('#283339', 'steel', .23), 0, 0, .033, .811, .463)
+    for (const x of [-1.89, 1.786]) {
+      for (let i = -4; i <= 4; i++) {
+        const drape = patio.at(x, 0, -1.257)
+        drape.beam(cloth(white), [i * .066, 2.67, 0], [i * .017, .96, .033], .056, .032)
+        drape.beam(cloth(white), [i * .017, .96, .033], [i * .049, .09, 0], .026, .055)
+      }
+      patio.tube('#9ba5a9', x, .96, -1.224, .125, .092)
+    }
     patio.box(glass, 0, .572, .019, .861, .036, .663)
-    patio.box('#604435', 0, .336, .019, .828, .43, .631, .028)
+    patio.box(s('wicker', 2, 1), 0, .328, .019, .828, .43, .631, .028)
+    const top = glass.clone()
+    top.opacity = .51
+    patio.box(top, 0, .596, .019, .875, .011, .68)
+    plant(patio.at(0, .598, .019), .305)
+    for (const x of [-.104, .104])
+      for (const z of [-.104, .104]) {
+        patio.beam(ink, [x, .601, z], [x, .815, z], .006)
+        patio.beam(ink, [x, .815, z], [0, .929, 0], .006)
+      }
     plant(patio.at(1.596, .102, .856), .95)
     for (const x of [-6.8, -3.02, -2.6, 1.8]) k.box(white, x, 1.344, -7.8, .104, 2.688, .104)
     for (let i = 0; i < 11; i++) k.box(white, -2.7 + i * .451, 2.636, -6.42, .084, .107, 2.958)
     for (const z of [-7.72, -5.3]) k.box(white, -.4, 2.55, z, 4.55, .123, .106)
     shell.box('#b4dbed', -4.88, 2.719, -6.42, 4.15, .114, 2.968)
-    for (let i = 0; i < 9; i++) shell.ball(lamp, -6.68 + i * .44, 2.49, -7.6, .044)
+    for (const z of [-7.59, -5.53]) {
+      for (let i = 0; i < 9; i++) {
+        const x = -6.68 + i * .441,
+          y = 2.657 - .129 * Math.sin(i * .39)
+        shell.ball(lamp, x, y - .099, z, .037, .05, .037)
+        shell.tube(ink, x, y - .037, z, .021, .075)
+        if (i) shell.beam(ink, [x - .441, 2.657 - .129 * Math.sin((i - 1) * .39), z], [x, y, z], .007)
+      }
+    }
     legs(k.at(-.39, 0, -6.46), 1.74, .72, .72, oak)
     k.box('#925131', -.39, .753, -6.46, 2.05, .066, .81)
-    for (const z of [-7.07, -5.792]) k.box('#874e32', -.39, .43, z, 2.03, .145, .273)
+    for (const z of [-7.07, -5.792]) {
+      const bench = k.at(-.39, 0, z)
+      for (const x of [-.81, .81]) bench.box(oak, x, .215, 0, .094, .43, .202)
+      for (let j = -1; j <= 1; j++) bench.box(oak, 0, .443, j * .097, 2.03, .064, .088, .012)
+      bench.box(oak, 0, .17, 0, 1.67, .052, .072)
+    }
+    for (let i = 0; i < 72; i++) k.box('#e5ddd1', i * .193 - 6.86, .758, -11.934, .187, 1.493, .03)
   }
 }

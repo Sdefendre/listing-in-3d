@@ -32,7 +32,9 @@ export class Occlusion {
     if (material.transparent || material instanceof T.MeshBasicMaterial) return
     if (!this.materials.has(material)) {
       this.materials.add(material)
-      material.onBeforeCompile = (shader) => {
+      const prepare = material.onBeforeCompile.bind(material)
+      material.onBeforeCompile = (shader, renderer) => {
+        prepare(shader, renderer)
         shader.uniforms.gridScale = { value: this.density.clone().divide(new T.Vector3(256, this.rows, 256)) }
         shader.uniforms.gridOrigin = { value: this.origin }
         shader.uniforms.coverage = { value: this.volume }
