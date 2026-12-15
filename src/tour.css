@@ -756,3 +756,58 @@
     gap: 4px;
   }
 }
+
+/* Keep the matched perspective uncropped and clear of the room card. */
+.stage {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+}
+#explorer.eye-level canvas {
+  position: static;
+  border-radius: 18px;
+  box-shadow: 0 10px 32px #17251f26;
+}
+.eye-level .stage {
+  inset: 92px 384px 96px var(--edge);
+}
+@media (min-width: 1101px) and (min-height: 691px) {
+  .eye-level .plan-toggle {
+    display: flex;
+  }
+  .eye-level .plans:not(.expanded) .plan-box {
+    display: none;
+  }
+  .eye-level .plan-box {
+    position: absolute;
+    bottom: 56px;
+  }
+}
+@media (max-height: 540px) {
+  .eye-level .stage {
+    inset: 72px 284px 66px var(--edge);
+  }
+}
+@media (max-width: 700px) and (min-height: 541px) {
+  .eye-level .stage {
+    inset: calc(132px + env(safe-area-inset-top)) 8px calc(404px + env(safe-area-inset-bottom));
+  }
+  .in-room .tools {
+    right: 10px;
+  }
+}
+@media (max-width: 700px) and (min-height: 541px) and (max-height: 759px) {
+  .eye-level .stage {
+    inset: 112px 8px 352px;
+  }
+}
+@media (max-width: 370px) and (min-height: 541px) {
+  .in-room .back {
+    font-size: 12px;
+    padding: 0 6px;
+  }
+  .in-room .plans {
+    left: 104px;
+  }
+}

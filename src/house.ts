@@ -29,6 +29,9 @@ type Place = {
   photos: Photo[]
   // X and Z in model space. Yaw and elevation in degrees, then view width.
   view: [number, number, number, number, number]
+  // Eye position in the model, heading clockwise from -Z, downward pitch,
+  // vertical field of view and the reference image's width / height.
+  lens?: [x: number, y: number, z: number, heading: number, pitch: number, fov: number, aspect: number]
   pin: [number, number]
   plan: [number, number, number, number]
   outside?: boolean
@@ -40,6 +43,7 @@ export const places: Place[] = [
     note: 'Look for the wood door and welcome mat under the covered porch.',
     photos: ['front-door'],
     view: [-1.6, 4.45, 9, 22, 11.6],
+    lens: [-3.75, 1.22, 6.74, 3, 5, 87, 798 / 1800],
     pin: [-3.65, 5.55],
     plan: [-4.6, 4.8, 4, 1.6],
     outside: true,
@@ -49,6 +53,7 @@ export const places: Place[] = [
     note: 'The teal sofa faces the TV. The wide opening beside it leads straight to the dining table.',
     photos: ['living-room', 'living-room-window', 'living-room-tv'],
     view: [-1.8, 3.08, -154, 36, 6.92],
+    lens: [-4.13, 1.28, 4.47, 40, 6, 67, 1800 / 1013],
     pin: [-0.95, 3.3],
     plan: [-4.6, 0.65, 5.65, 4.15],
   },
@@ -57,6 +62,7 @@ export const places: Place[] = [
     note: 'The dining table seats four. Look for the coffee maker beside the fridge, near the door to the patio.',
     photos: ['kitchen', 'kitchen-counter', 'dining'],
     view: [-2.62, -2, -46, 37, 7.1],
+    lens: [-2.79, 1.22, .87, -2, 1, 64, 1800 / 1013],
     pin: [-3.05, -2.1],
     plan: [-4.6, -4.8, 3.95, 5.45],
   },
@@ -65,6 +71,7 @@ export const places: Place[] = [
     note: 'Two windows bring light into the room with the gold quilt. The desk sits beside the bed.',
     photos: ['bedroom-one-quilt', 'bedroom-one'],
     view: [3, -2.55, -22, 46, 5.9],
+    lens: [4.48, 1.12, -1.42, -23, -3, 83, 4 / 3],
     pin: [3.62, -2.5],
     plan: [1.05, -4.8, 3.8, 4.8],
   },
@@ -73,6 +80,7 @@ export const places: Place[] = [
     note: 'The white desk is in the first bedroom. It has a rolling chair and an adjustable task lamp.',
     photos: ['workspace', 'bedroom-one'],
     view: [1.84, -4, 18, 38, 3.7],
+    lens: [2.04, 1.18, -2.1, 1, 7, 86, 4 / 3],
     pin: [1.8, -4.18],
     plan: [1.05, -4.8, 1.65, 1.8],
   },
@@ -81,6 +89,7 @@ export const places: Place[] = [
     note: 'A reading lamp sits on each side of the cream bed. The closet is across from the window.',
     photos: ['bedroom-two', 'bedroom-two-bed', 'bedroom-two-window'],
     view: [2.92, 2.53, 114, 45, 5.9],
+    lens: [4.32, 1.36, 2.66, -90, 17, 79, 4 / 3],
     pin: [3, 2.75],
     plan: [1.05, 0, 3.8, 4.8],
   },
@@ -89,6 +98,7 @@ export const places: Place[] = [
     note: 'The round mirror lights up above the vanity. A glass screen separates the shower at the far end.',
     photos: ['bathroom', 'bathroom-vanity', 'bathroom-shower'],
     view: [0.18, -3.3, 41, 38, 4.4],
+    lens: [.76, 1.5, -1.61, -21, 8, 99, 1013 / 1800],
     pin: [0.15, -3.45],
     plan: [-0.65, -4.8, 1.7, 2.95],
   },
@@ -97,6 +107,7 @@ export const places: Place[] = [
     note: 'Slide the louvered door aside to find the stacked washer and dryer.',
     photos: ['laundry'],
     view: [-0.08, -0.77, 96, 21, 3.65],
+    lens: [1.09, 1.18, -.21, -62, 7, 105, 1013 / 1800],
     pin: [-0.1, -0.65],
     plan: [-0.65, -1.85, 1.7, 2.5],
   },
@@ -105,6 +116,7 @@ export const places: Place[] = [
     note: 'The glass kitchen door opens onto a patio with a bench along the wooden privacy screen.',
     photos: ['patio', 'patio-bench'],
     view: [-2.4, -5.86, 152, 31, 6.8],
+    lens: [-2.14, 1.02, -7.77, -157, 1, 72, 1800 / 1013],
     pin: [-2.4, -6.2],
     plan: [-4.6, -7.4, 4, 2.6],
   },

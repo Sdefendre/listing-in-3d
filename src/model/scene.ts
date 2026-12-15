@@ -49,12 +49,20 @@ export function makeScene(canvas: HTMLCanvasElement, onChange: () => void, onDra
   renderer.shadowMap.enabled = true
   renderer.shadowMap.type = T.PCFShadowMap
   renderer.shadowMap.autoUpdate = false
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.75))
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio, innerWidth <= 700 ? 1.6 : 1.75))
+  const lensCamera = new T.PerspectiveCamera(60, 1, 0.025, 45)
+  const stage = canvas.parentElement!
+  let lens: (typeof places)[number]['lens']
+  let pan = 0, pitch = 0, magnification = 1, arrival = 0, mood = 0
   const camera = new T.OrthographicCamera(-1, 1, 1, -1, 0.1, 140)
   const world = new T.Scene()
   const house = structure(),
     yard = garden()
   world.add(...Object.values(house), ...Object.values(yard))
+  const interior = new Kit()
+  interior.box('#f7f5ef', .125, 2.64, 0, 9.57, .105, 9.75)
+  const ceiling = interior.bake()
+  world.add(ceiling)
   const shadow = new Kit()
   shadow.shade(0.19, 0.87, 25, 26, -1.01)
   world.add(shadow.bake())
@@ -97,20 +105,30 @@ export function makeScene(canvas: HTMLCanvasElement, onChange: () => void, onDra
   }
   finishes.onLoad = () => redraw()
   function light(index: number) {
+    mood = index
     const m = moods[index]
-    canvas.style.backgroundColor = '#' + m.sky.toString(16)
+    const indoors = lens && !places[selected].outside && places[selected].name !== 'Backyard'
+    canvas.style.backgroundColor = stage.parentElement!.style.backgroundColor = '#' + m.sky.toString(16)
     sky.color.setHex(m.ambient)
     sky.groundColor.setHex(m.bounce)
-    sky.intensity = m.fill
+    sky.intensity = indoors ? m.fill * 1.24 : m.fill
     sun.position.fromArray(m.pos)
     sun.color.setHex(m.sun)
-    sun.intensity = m.power
+    sun.intensity = indoors ? m.power * .47 : m.power
     lamp.emissiveIntensity = m.lamps
     pool.opacity = m.lamps * 0.43
     lamps.forEach((p) => (p.intensity = m.lamps * 2.38))
     redraw(true)
   }
   function visibility() {
+    ceiling.visible = !!lens
+    if (lens) {
+      for (const group of Object.values(house)) group.visible = true
+      house.roof.visible = Boolean(places[selected].outside || places[selected].name === 'Backyard')
+      house.roof.position.y = 0
+      yard.foliage.visible = yard.drive.visible = false
+      return
+    }
     const outside = pose.roof > 0.01
     const horizontal = Math.sin(pose.yaw * rad),
       vertical = Math.cos(pose.yaw * rad)
@@ -178,22 +196,41 @@ export function makeScene(canvas: HTMLCanvasElement, onChange: () => void, onDra
     }
     if (dirty) {
       visibility()
-      align()
-      renderer.render(world, camera)
+      if (lens) {
+        const [x, y, z, heading, down, fov, aspect] = lens
+        const progress = arrival ? clamp((t - arrival) / 520, 0, 1) : 1
+        lensCamera.position.set(x, y, z)
+        lensCamera.rotation.set(-(down + pitch) * rad, -(heading + pan) * rad, 0, 'YXZ')
+        lensCamera.aspect = aspect
+        lensCamera.fov = fov
+        lensCamera.zoom = magnification * (1 - .09 * (1 - progress) ** 3)
+        lensCamera.updateProjectionMatrix()
+        renderer.render(world, lensCamera)
+        if (progress === 1) arrival = 0
+      } else {
+        align()
+        renderer.render(world, camera)
+      }
       onChange()
       dirty = false
     }
-    if (flight) redraw()
+    if (flight || arrival) redraw()
   }
-  function go(index: number, instant = false) {
+  function go(index: number, eyeLevel = false, instant = false) {
     selected = index
+    lens = eyeLevel ? places[index]?.lens : undefined
+    pan = pitch = 0
+    magnification = 1
+    arrival = lens && !reduced.matches ? performance.now() : 0
+    resize()
+    light(mood)
     const dest = { ...overview }
     if (index >= 0) {
       const [x, z, yaw, tilt, span] = places[index].view
       Object.assign(dest, { x, z, yaw, tilt, span, detail: 1, roof: places[index].outside ? 1 : 0 })
     }
     dest.yaw = pose.yaw + T.MathUtils.euclideanModulo(dest.yaw - pose.yaw + 180, 360) - 180
-    if (instant || reduced.matches) {
+    if (lens || instant || reduced.matches) {
       pose = dest
       flight = undefined
     } else {
@@ -203,15 +240,21 @@ export function makeScene(canvas: HTMLCanvasElement, onChange: () => void, onDra
     redraw(true)
   }
   function resize() {
-    width = canvas.clientWidth
-    height = canvas.clientHeight
+    width = stage.clientWidth
+    height = stage.clientHeight
     if (!width || !height) return
+    if (lens) {
+      width = Math.round(Math.min(width, height * lens[6]))
+      height = Math.round(width / lens[6])
+    }
+    canvas.style.width = width + 'px'
+    canvas.style.height = height + 'px'
     renderer.setSize(width, height, false)
     redraw()
   }
   new ResizeObserver(() => {
     if (active) resize()
-  }).observe(canvas)
+  }).observe(stage)
   const scratch = new T.Vector3()
   function project([x, z]: number[]) {
     scratch.set(x, 0.82, z).project(camera)
@@ -224,11 +267,16 @@ export function makeScene(canvas: HTMLCanvasElement, onChange: () => void, onDra
       pose = { ...flight.to }
       flight = undefined
     }
+    arrival = 0
     onDrag()
     redraw()
   }
   function zoom(factor: number) {
     change()
+    if (lens) {
+      magnification = clamp(magnification * factor, .83, 2.8)
+      return
+    }
     pose.zoom = clamp(pose.zoom * factor, 0.68, selected < 0 ? 4 : 2.2)
   }
   canvas.onwheel = (e) => {
@@ -246,8 +294,14 @@ export function makeScene(canvas: HTMLCanvasElement, onChange: () => void, onDra
     const next = { x: e.clientX, y: e.clientY }
     if (pointers.size === 1) {
       change()
-      pose.yaw -= (next.x - prev.x) * 0.34
-      pose.tilt = clamp(pose.tilt + (next.y - prev.y) * 0.24, 18, 87)
+      if (lens) {
+        const limit = places[selected].outside ? 8 : 180
+        pan = clamp(pan + (prev.x - next.x) * .24 / magnification, -limit, limit)
+        pitch = clamp(pitch + (prev.y - next.y) * .21 / magnification, -80 - lens[4], 80 - lens[4])
+      } else {
+        pose.yaw -= (next.x - prev.x) * 0.34
+        pose.tilt = clamp(pose.tilt + (next.y - prev.y) * 0.24, 18, 87)
+      }
     } else if (pointers.size === 2) {
       const other = Array.from(pointers.values()).find((p) => p !== prev)!
       const dist = (p: Pointer) => Math.max(4, Math.hypot(other.x - p.x, other.y - p.y))
@@ -270,7 +324,7 @@ export function makeScene(canvas: HTMLCanvasElement, onChange: () => void, onDra
       active = true
       resize()
       light(0)
-      go(-1, true)
+      go(-1, false, true)
     },
     stop() {
       active = false
