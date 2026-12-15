@@ -1,0 +1,235 @@
+import { glass, half, ink, lamp, white } from './kit'
+import {
+  art,
+  bed,
+  cabinets,
+  chest,
+  gold,
+  lampStand,
+  legs,
+  nightstands,
+  pillow,
+  plant,
+  shower,
+  sink,
+  sofa,
+  stools,
+  table,
+  toilet,
+  vanity,
+} from './fittings'
+import { arcade, billiards, hockey, hoops } from './games'
+import { room, stairs, twoFloors, type Level, type Sample } from './levels'
+import { poolside } from './poolside'
+
+function living(l: Level, s: Sample) {
+  const k = l.base
+  l.floor(s('carpet', 7, 7, .97, 2.25), 0, -2.25, 6, 5.5)
+  l.wall(
+    0,
+    -5,
+    6,
+    0,
+    [
+      [-1.51, 1.98, 'sliding'],
+      [1.83, 1.22, 'window'],
+    ],
+    3.44,
+  )
+  l.ceiling(0, -2.25, 6, 5.5, 3.44)
+  for (const side of [-1, 1]) l.high.box(white, 3 * side, 3.088, -2.25, .14, .79, 5.5)
+  l.high.box(white, 0, 3.088, .5, 6, .79, .14)
+  l.high.box(white, 0, 3.1, -2.25, 1.35, .038, .168)
+  l.high.box(white, 0, 3.1, -2.25, .168, .038, 1.35)
+  l.high.ball(lamp, 0, 3.02, -2.25, .133)
+  const cream = '#f4e7d1'
+  sofa(k.at(.72, 0, -4.35), 2.48, cream, gold)
+  sofa(k.at(2.365, 0, -2.42, -half), 2.644, cream, s('palm', 2, 2))
+  sofa(k.at(-1.31, 0, -.642, Math.PI - .34), 1.13, s('palm', 3, 3), cream, 1)
+  pillow(k, .74, .734, -4.29, .58, .31, s('palm'))
+  const tv = k.at(-2.63, 0, -2.577, half)
+  chest(tv, 1.95, .468, .49, 1)
+  tv.box(ink, 0, .962, .046, 1.531, .854, .066, .02)
+  art(l.high.at(-2.9, 0, -2.577, half), s('trees'), 0, 1.967, 0, .766, .824, gold)
+  art(l.high, s('fruit'), .45, 1.81, -4.89, .696, .991, white)
+  const coffee = k.at(.19, 0, -2.28, -half)
+  legs(coffee, 1.39, .68, .48, '#88522f')
+  glass.opacity = .31
+  coffee.box(glass, 0, .497, 0, 1.524, .058, .867, .027)
+  for (const x of [-.396, .396]) coffee.ball(gold, x, .558, 0, .156, .059, .076)
+  chest(k.at(2.41, 0, -4.36), .64, .539, .592, 1)
+  lampStand(k.at(2.41, .57, -4.36))
+  k.tube(ink, -2.63, .675, -4.37, .017, 1.35)
+  k.tube(lamp, -2.63, 1.39, -4.37, .118, .272, .218)
+}
+
+function kitchen(l: Level, s: Sample) {
+  const k = l.base
+  l.floor(s('tile', 6, 6, .44), .5, 3.25, 5, 5.5, true)
+  l.ceiling(.5, 3.25, 5, 5.5)
+  l.high.box(white, 3, 3.06, -1.85, .14, .76, 6.55)
+  l.wall(3, 1.78, 2.56, -half)
+  l.wall(3, 4.54, 2.92, -half, [[.24, 1.27, 'open']])
+  l.wall(.5, 6, 5, Math.PI, [[.63, 2.76, 'window']])
+  const run = k.at(2.597, 0, 1.83, -half)
+  cabinets(run.at(-.417, 0, 0), 3, '#a4866d')
+  run.box(white, .835, .984, 0, .753, 1.968, .676, .017)
+  run.face(s('fridge'), .835, .982, .341, .751, 1.933)
+  run.face(s('micro'), -.414, 1.77, .113, .572, .328)
+  run.face(s('range'), -.414, .47, .344, .632, .904)
+  for (const x of [-.588, -.239]) run.tube(ink, x, .948, 0, .112, .014)
+  cabinets(k.at(2.597, 0, 3.114, -half), 1, '#af967a')
+  run.box('#363333', -.95, 1.074, .04, .241, .26, .237, .04)
+  plant(run.at(-.847, 2.37, -.087), .42)
+  cabinets(k.at(.854, 0, .777), 5, '#ad947e', false)
+  sink(k.at(.835, 0, .754))
+  stools(k.at(.537, 0, .101, Math.PI), 3)
+  cabinets(k.at(-.919, 0, 1.68, half), 4, '#b09680', false)
+  stools(k.at(-1.568, 0, 2.038, half), 2)
+  table(k.at(.21, 0, 4.654), glass, 6, false, true)
+  l.roof.tube(gold, .21, 2.49, 4.654, .027, .51)
+  for (let i = 0; i < 6; i++) {
+    const arm = l.roof.at(.21, 2.26, 4.654, (i * Math.PI) / 3)
+    arm.beam(gold, [0, 0, 0], [.36, -.11, 0], .018)
+    arm.tube(lamp, .36, -.06, 0, .095, .105, .05)
+  }
+}
+
+function upstairs(l: Level, s: Sample) {
+  const k = l.base,
+    carpet = s('carpet', 6, 6, .96, 1.95)
+  room(l, -4, -1, 4, 4, carpet, [[0, 1.3, 'window']], 1)
+  const bedstead = k.at(-4, 0, -2.87)
+  bed(bedstead, 1.672, s('quilt'), '#45404a', '#d6c4a9')
+  nightstands(bedstead, 1.211, '#d4c3a3', true)
+  art(l.high, s('tower'), -4, 1.955, -2.89, .477, .96, '#dbd6cd')
+  pillow(bedstead, 0, 1.046, .48, .46, .419, '#e4d8bb', .54)
+  for (const side of [-1, 1])
+    pillow(bedstead, side * .33, .781, .655, .454, .303, '#c9aa80', side * -.49)
+  chest(k.at(-2.36, 0, .216, -half), 1.245, .744, .56, 3, '#d4c3a3')
+  for (const x of [0, 4]) {
+    const mouse = x === 4
+    room(
+      l,
+      x,
+      -1,
+      4,
+      4,
+      carpet,
+      mouse
+        ? [
+            [-1.25, .873, 'high'],
+            [1.25, .873, 'high'],
+          ]
+        : [[0, 1.3, 'window']],
+      mouse ? 0 : -1,
+    )
+    for (const sign of [-1, 1]) {
+      const b = k.at(x + sign * 1.209, 0, -2.86)
+      bed(b, 1.064, mouse ? s('navy', 1.5, 2) : white, white, ink, true)
+      b.box(ink, 0, .236, 1.08, 1.106, .331, 2.098, .05)
+      b.box(mouse ? white : s('crest', 3, 1), 0, .675, 1.83, 1.144, .039, .382, .018)
+      pillow(b, 0, .779, .504, .424, .331, mouse ? ink : s('crest'), sign * .11)
+      if (mouse) {
+        for (const dx of [-.08, .08]) b.ball('#f7cb2c', dx, .746, .913, .092, .083, .111)
+        b.ball(sign > 0 ? '#bb232b' : '#e65970', 0, .814, .727, .126, .14, .098)
+      }
+      if (!mouse) b.box(s('crest'), 0, .673, 1.178, .759, .017, .737)
+    }
+    chest(k.at(x, 0, -2.617), 1.013, .864, .517)
+    if (mouse) {
+      for (const dx of [-.23, .23]) lampStand(k.at(x + dx, .89, -2.61))
+      art(l.high, s('silhouette'), x, 1.94, -2.894, .613, .917)
+      art(l.high.at(5.89, 0, -1.413, -half), s('mouse'), 0, 1.718, 0, .591, .81)
+      const tv = k.at(4.82, 0, .671, Math.PI)
+      legs(tv, .986, .357, .422)
+      tv.box(ink, 0, .442, 0, 1.058, .034, .468)
+      tv.box('#a42730', 0, .726, 0, .569, .511, .358, .077)
+      tv.box(ink, 0, .737, .174, .464, .355, .041, .02)
+    } else {
+      lampStand(k.at(0, .894, -2.619))
+      art(l.high, s('castle'), 0, 1.89, -2.894, .682, 1.055)
+    }
+  }
+  l.floor(carpet, 0, 2.5, 6, 3)
+  l.ceiling(0, 2.5, 6, 3)
+  l.wall(0, 4, 6, Math.PI)
+  // Balustrade along the landing.
+  k.box(white, 0, .912, 3.479, 3.1, .06, .073)
+  for (let i = 0; i < 21; i++) k.box(white, -1.5 + i * .15, .452, 3.479, .044, .902, .044)
+  for (const x of [-4.5, 4.5]) {
+    room(l, x, 2.5, 3, 3, s('tile', 3, 3, .5))
+    const pink = x > 0
+    shower(k.at(x - 1, 0, 2.37, half), s(pink ? 'fabric' : 'quilt', 1, 2))
+    toilet(k.at(x, 0, 1.469))
+    vanity(k.at(x + .98, 0, 1.98, -half), 1.43, false, pink ? '#243460' : white)
+    if (pink) {
+      art(l.high, s('flamingo'), 4.52, 1.87, 1.106, .65, .647, white)
+      for (const x of [4.37, 4.67]) {
+        k.box('#bc3966', x, 1.23, 1.131, .267, .374, .062, .03)
+        k.box(white, x - .062, 1.26, 1.171, .104, .351, .042, .019)
+      }
+    }
+  }
+}
+
+export const build = twoFloors(
+  'lakeside-villa',
+  '#f6f2ee',
+  [
+    [-2.6, 1.42, -4.31],
+    [2.34, 1.15, -4.29],
+    [.16, 2.16, 4.62],
+    [-5, 1.86, 2.46],
+    [4.96, 1.89, -2.69],
+    [-5.01, 1.22, -2.53],
+    [1.34, 1.83, -.86],
+  ],
+  [
+    [-1.55, 1.51, -4.69],
+    [2.4, 1.51, -3.8],
+    [.35, 1.49, 5.7],
+    [-6.66, 1.56, -2.29],
+    [3.3, 1.47, -2.53],
+    [-2.43, 1.47, -.54],
+  ],
+  (l, upper, s) => {
+    const k = l.base
+    poolside(l, s, true)
+    living(l, s)
+    kitchen(l, s)
+    const carpet = s('carpet', 5, 5, .95, 2.13)
+    room(l, -5, -3, 4, 4, carpet, [[-1.36, .733, 'window']])
+    const king = k.at(-4.859, 0, -4.874)
+    bed(king, 1.961, s('stripes', 1, 2), '#b9b3aa', '#8494a3')
+    nightstands(king, 1.33)
+    king.face(s('carving'), 0, 1.122, .149, 1.979, .637)
+    art(l.high.at(-6.89, 0, -3.497, half), s('boat'), 0, 1.657, 0, .915, .921)
+    room(l, 5, -2.75, 4, 4.5, carpet, [[.2, 1.56, 'window']], -1)
+    const coast = k.at(5, 0, -4.866)
+    bed(coast, 1.665, s('leaves', 2, 2, .87, 1.644), white, gold)
+    nightstands(coast, 1.263)
+    coast.box(white, 0, .333, 2.17, 1.744, .666, .104)
+    art(l.high, s('gold'), 5, 1.97, -4.88, 1.516, .868, white)
+    room(l, 5.5, .75, 3, 2.5, s('tile', 4, 4))
+    vanity(k.at(6.104, 0, -.078), 1.422)
+    shower(k.at(4.549, 0, .445, half))
+    room(l, -4.5, 3.25, 5, 5.5, s('wood', 5, 5))
+    arcade(k.at(-6.247, 0, .972), s)
+    hockey(k.at(-4.358, 0, 1.955), s)
+    hoops(k.at(-2.75, 0, .74))
+    billiards(k.at(-4.5, 0, 4.48))
+    l.floor(carpet, -5, -.25, 4, 1.5)
+    l.ceiling(-5, -.25, 4, 1.5)
+    l.wall(-7, -.25, 1.5, half)
+    l.floor(carpet, -2.5, 3.25, 1, 5.5)
+    l.ceiling(-2.5, 3.25, 1, 5.5)
+    l.floor(carpet, 3.5, .75, 1, 2.5)
+    l.floor(carpet, 5, 4, 4, 4)
+    l.ceiling(5, 4, 4, 4)
+    l.wall(7, 4, 4, -half)
+    l.wall(5, 6, 4, Math.PI, [[.86, 1.123, 'door']])
+    stairs(k.at(6.194, 0, 2.135), 3.499)
+    upstairs(upper, s)
+  },
+)

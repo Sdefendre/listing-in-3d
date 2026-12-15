@@ -62,8 +62,8 @@ export function makeScene(
   const overview = () => ({ ...floors[floor].overview, zoom: 1, detail: 0 })
   const renderer = new T.WebGLRenderer({ canvas, antialias: true, alpha: true })
   if (floors.length > 1) {
-    renderer.toneMapping = T.AgXToneMapping
-    renderer.toneMappingExposure = 1.3
+    renderer.toneMapping = T.NeutralToneMapping
+    renderer.toneMappingExposure = 1.08
   }
   renderer.shadowMap.enabled = true
   renderer.shadowMap.type = T.PCFShadowMap

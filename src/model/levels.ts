@@ -69,7 +69,8 @@ export class Level {
           for (const y of [.56, 1.63]) tall.box('#eeeae1', center, y, .032 * side, w - .18, .86, .018)
         continue
       }
-      k.box(white, center, bottom, 0, w, .05, .21)
+      const sill = bottom > .83 ? tall : k
+      sill.box(white, center, bottom, 0, w, .05, .21)
       tall.box(white, center, (bottom + top) / 2, 0, .04, top - bottom, .12)
       if (kind !== 'sliding') {
         tall.box(this.pane, center, (bottom + top) / 2, 0, w, top - bottom, .012)
@@ -112,6 +113,24 @@ export function twoFloors(
       cache.set(key, mat)
       return mat
     }
+    const sky = new T.Mesh(
+      new T.SphereGeometry(31, 32, 20),
+      new T.ShaderMaterial({
+        side: T.BackSide,
+        depthWrite: false,
+        uniforms: { horizon: { value: new T.Color() }, zenith: { value: new T.Color() } },
+        vertexShader: `varying float altitude;
+        void main(){ altitude = position.y / 31.; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.); }`,
+        fragmentShader: `varying float altitude;
+        uniform vec3 horizon, zenith;
+        void main(){
+          gl_FragColor = vec4(mix(horizon,zenith,smoothstep(-.17,.55,altitude)),1.);
+          #include <colorspace_fragment>
+        }`,
+      }),
+    )
+    sky.position.z = -8
+    world.add(sky)
     const pane = new T.MeshStandardMaterial({ color: '#e0ebea', emissive: '#c9e8ff' })
     const levels = [new Level(color, pane), new Level(color, pane)]
     furnish(levels[0], levels[1], sample)
@@ -132,9 +151,12 @@ export function twoFloors(
       lamps,
       windows,
       light(index) {
+        sky.material.uniforms.horizon.value.setHex([0xd6efff, 0xffae72, 0x273c59][index])
+        sky.material.uniforms.zenith.value.setHex([0x5797dd, 0x716594, 0x06152f][index])
         pane.emissiveIntensity = [1.5, .7, .02][index]
       },
       visibility(_, place, eye, floor) {
+        sky.visible = eye
         layers.forEach(([base, walls, ceiling], i) => {
           base.visible = i === floor
           walls.visible = base.visible && eye
