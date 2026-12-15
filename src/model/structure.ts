@@ -1,11 +1,11 @@
 import type { Occlusion } from './occlusion'
-import { Kit, half, ink, lamp, white, glass, steel, walnut, oak, pool } from './kit'
-import { screen, dryerFront, washerFront, stone, mirror, led, stainless, timber, gardenView, pane, floor, stars, rug, horses, chairPrint, landscape, mandala, seascape } from './patterns'
+import { Kit, half, ink, lamp, white, glass, steel, walnut, pool } from './kit'
+import { wood, front, welcome, reflection, cedar, wicker, screen, dryerFront, washerFront, stone, mirror, led, stainless, timber, gardenView, pane, floor, stars, rug, horses, chairPrint, landscape, mandala, seascape } from './patterns'
 import { dining, firstBedroom, frame, kitchen, living, secondBedroom, tvWall } from './furniture'
 
 const plaster = '#faf9f4'
 const slate = '#485561'
-const siding = '#a8b6b5'
+const siding = '#dededb'
 function wall(k: Kit, a: number, b: number, lo = 0, hi = 2.59) {
   if (b <= a) return
   k.box(plaster, (a + b) / 2, (lo + hi) / 2, 0, b - a, hi - lo, .16)
@@ -41,22 +41,28 @@ function facade(k: Kit, length: number, openings: Opening[], course: Kit) {
       start = b
     } else panel(a, b, 0, base)
     panel(a, b, top)
-    k.box(white, center, top, 0, w + .14, .095, .29)
-    for (const x of [a, b]) k.box(white, x, (base + top) / 2, 0, .084, top - base, .284)
+    k.box(door === 'front' ? ink : white, center, top, 0, w + .14, .095, .29)
+    for (const x of [a, b]) k.box(door === 'front' ? ink : white, x, (base + top) / 2, 0, .084, top - base, .284)
     if (door) {
       k.box(door === 'front' ? walnut : white, center, 1.08, 0, w, 2.17, .122)
       if (door === 'front') {
-        for (const x of [-.198, .198])
-          for (const y of [.492, 1.24, 1.87]) {
-            k.box('#5b3527', center + x, y, .079, .31, y > 1.7 ? .29 : .64, .04, .017)
-            k.box('#9b5528', center + x, y, -.079, .31, y > 1.7 ? .29 : .64, .04, .017)
-          }
+        // Only the already obscured door panel is sampled. Keep the outer
+        // trim separate and omit the exterior handle mesh.
+        const porch = k.at(center, 0, -.065, Math.PI)
+        porch.face(front, 0, 1.086, 0, w, 2.172)
+        for (const side of [-1, 1]) {
+          porch.box('#262528', side * (w / 2 + .035), 1.1, .079, .085, 2.23, .167)
+          for (const y of [.589, 1.44, 1.92])
+            k.box('#89532d', center + side * .196, y, .074, .323, y < 1 ? .884 : .364, .041, .016)
+        }
+        porch.box('#242527', 0, 2.223, .078, w + .172, .102, .177)
+        porch.box('#d3cec4', 0, .048, .108, w + .161, .096, .284)
       } else {
         k.face(gardenView, center, 1.18, .072, w - .28, 1.775)
         k.box(white, center, 1.18, .078, .021, 1.79, .018)
         for (const y of [.989, 1.52]) k.box(white, center, y, .078, w - .223, .036, .018)
       }
-      k.tube(ink, a + .129, 1, 0, .049, .255).rotation.x = half
+      if (door === 'rear') k.tube(ink, a + .129, 1, .098, .036, .054).rotation.x = half
     } else {
       k.box(pane, center, 1.54, 0, w, 1.3, .062)
       for (let i = 0; i < 27; i++)
@@ -169,15 +175,16 @@ function bathroom(k: Kit) {
   k.tube(steel, -.15, 2.1, -4.18, .118, .058)
 }
 function patio(k: Kit) {
-  k.box('#d6cebf', -2.54, -.046, -5.93, 4.33, .086, 2.29)
-  k.box(rug, -2.07, .004, -5.91, 2.77, .017, 1.64)
-  k.box(oak, -2.03, .022, -5.11, .828, .034, .47)
-  for (const z of [-6.95, -4.95]) k.box(walnut, -4.52, 1.09, z, .124, 2.18, .11)
-  for (let i = 0; i < 14; i++) k.box('#955b42', -4.53, .227 + i * .14, -5.95, .078, .126, 2.12)
-  for (const z of [-6.71, -5.2]) k.box(walnut, -4.22, .22, z, .409, .438, .104)
-  k.box(oak, -4.22, .467, -5.96, .49, .075, 1.95, .02)
-  k.tube(ink, -3.44, .294, -6.41, .244, .57, .21)
-  k.tube('#7e7365', -3.44, .581, -6.41, .219, .019)
+  k.box('#dddcd4', -2.54, -.046, -6.22, 4.33, .086, 2.83)
+  k.box(rug, -2.41, .004, -6.38, 1.99, .017, 3.05).rotation.y = half
+  k.box(wood, -2.03, .022, -5.19, .883, .034, .47)
+  for (const z of [-7.33, -4.95]) k.box(walnut, -4.46, 1.23, z, .143, 2.46, .14)
+  for (let i = 0; i < 16; i++) k.box(cedar, -4.53, .179 + i * .152, -6.17, .078, .14, 2.54)
+  for (const z of [-7.13, -5.13]) k.box(walnut, -4.22, .22, z, .409, .438, .104)
+  k.box(cedar, -4.22, .45, -6.14, .49, .075, 2.37, .017)
+  k.tube(wicker, -3.61, .289, -6.9, .258, .56, .253, 36)
+  k.tube('#7e7365', -3.61, .575, -6.9, .232, .018)
+  k.ring('#373433', -3.61, .578, -6.9, .243, .016).rotation.x = half
 }
 function roof(k: Kit) {
   const pitch = .255
@@ -198,16 +205,18 @@ function roof(k: Kit) {
     wing.box(slate, 0, 0, 0, 2.18, .107, 1.77)
     wing.box(white, 0, 0, .867, 2.24, .155, .117)
   }
-  k.box(ink, -3.0, 1.79, 5.01, .184, .326, .186)
-  k.box(lamp, -3.0, 1.8, 5.1, .137, .222, .085)
+  k.box('#4a4c4c', -2.56, 2.5, 5.52, 4.18, .051, 1.476)
+  k.box(ink, -2.92, 1.917, 5.01, .159, .284, .156)
+  k.box(lamp, -2.92, 1.92, 5.081, .118, .209, .054)
 }
 
 export function structure(occlusion: Occlusion) {
   const base = new Kit()
   base.box('#b8afa5', .125, -.16, 0, 9.71, .28, 9.88, .04)
   base.box(floor, .125, -.033, 0, 9.44, .066, 9.59)
-  base.box('#d5c8b6', -2.58, -.05, 5.53, 4.18, .093, 1.46, .02)
-  base.box('#b58051', -3.63, .009, 5.16, .889, .019, .453)
+  base.box('#c9c8c4', -2.58, -.05, 5.53, 4.18, .093, 1.46, .02)
+  base.box('#876849', -3.59, .009, 5.39, .801, .022, .364)
+  base.shade(-3.59, 5.39, .804, .367, .022, welcome)
   patio(base)
   base.box(stars, .198, .01, -2.08, 1.54, .022, 5.38)
   // Low courses outline the plan even when an upper wall is hidden.
@@ -239,15 +248,20 @@ export function structure(occlusion: Occlusion) {
     [.06, .628],
     [1.64, .882],
   ])
-  north.box(ink, -3.03, 1.82, -4.986, .244, .142, .184)
-  north.box(lamp, -3.035, 1.74, -4.986, .194, .04, .119)
-  for (const x of [-2.502, -1.61]) north.box(ink, x, 1.1, -4.887, .066, 2.228, .04)
-  for (const y of [.262, 2.047]) north.box(ink, -2.06, y, -4.887, .874, .115, .041)
+  const back = north.at(-2.055, 0, -4.952, Math.PI)
+  back.box(ink, -1.11, 1.954, .092, .224, .13, .184)
+  back.box(lamp, -1.11, 1.899, .092, .178, .038, .119)
+  back.box('#212427', 0, 1.109, 0, .945, 2.183, .083)
+  back.face(reflection, 0, 1.172, .044, .581, 1.673)
+  for (const side of [-1, 1]) {
+    back.box(white, side * .513, 1.114, .043, .062, 2.211, .087)
+    for (let j = 0; j < 11; j++)
+      back.box('#bdc4c3', side * .778, .093 + j * .197, -.016, .491, .177, .041)
+  }
   frame(north, -3.5, 1.56, -4.68, 1.12, 1.13, mandala)
   frame(north, 3.42, 1.63, -4.68, .486, .645, chairPrint)
   exterior(south, .125, 4.8, Math.PI, 9.45, [
     [-2.52, 1.56],
-    [2.98, .482],
     [3.76, .933, 'front'],
   ])
   frame(south.at(-1.14, 1.73, 4.68, Math.PI), 0, 0, 0, 1.23, 1.08)
