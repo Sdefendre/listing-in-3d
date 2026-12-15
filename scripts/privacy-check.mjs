@@ -1,0 +1,73 @@
+// Check the working tree, including untracked files. Refuse partially staged
+// changes so that the checked copy always matches what would be committed.
+import { execFileSync } from 'node:child_process'
+import { readFileSync, lstatSync, existsSync } from 'node:fs'
+import { exiftoolPath } from 'exiftool-vendored'
+
+const git = (...args) => execFileSync('git', args, { encoding: 'utf8' })
+const paths = git('ls-files', '-z', '--cached', '--others', '--exclude-standard')
+  .split('\0')
+  .filter(Boolean)
+const staged = new Set(git('diff', '--cached', '--name-only', '-z').split('\0').filter(Boolean))
+const markers = [
+  ['listing link', /airbnb\.com(?:\/|\b)/i],
+  ['source host', new RegExp('mus' + 'cache', 'i')],
+  ['listing identifier', /\d{17,}/],
+  ['coordinate pair', /(?<![\d.])[+-]?\d{1,2}\.\d{3,}°?\s*[NS]?\s*(?:[,;]|\s)\s*[+-]?\d{1,3}\.\d{3,}\b/i],
+  ['degrees', /\d{1,3}°\s*\d{1,2}['′]|\d+\.\d+°\s*[NSEW]\b/i],
+  ['location tag', /\b(?:lat(?:itude)?|lon(?:gitude)?|lng)\b["']?\s*[:=]\s*["']?[-+]?\d/i],
+]
+let failures = 0
+function reject(reason, index) {
+  console.error(`Privacy check failed in file #${index + 1} (git ls-files order): ${reason}`)
+  failures++
+}
+for (const path of git('diff', '--name-only', '-z').split('\0')) {
+  if (staged.has(path)) reject('staged and working copies differ', paths.indexOf(path))
+}
+
+const images = []
+for (const [i, path] of paths.entries()) {
+  if (!existsSync(path) || !lstatSync(path).isFile()) {
+    reject('missing file or link', i)
+    continue
+  }
+  const data = readFileSync(path)
+  const content = path + '\n' + data.toString('utf8')
+  for (const [reason, pattern] of markers) if (pattern.test(content)) reject(reason, i)
+  if (
+    /\.(?:webp|png|jpe?g|gif|heic|avif|tiff?|svg|bmp|ico)$/i.test(path) ||
+    /^(?:\xff\xd8|\x89PNG|RIFF....WEBP|GIF8|II\*|MM\x00)/s.test(data.toString('latin1', 0, 12))
+  ) {
+    images.push(path)
+  }
+}
+if (images.length) {
+  const tags = [
+    'EXIF:all',
+    'GPS:all',
+    'XMP:all',
+    'IPTC:all',
+    'ICC_Profile:all',
+    'Comment',
+    'Author',
+    'Description',
+    'Warning',
+    'Error',
+  ]
+  const rows = JSON.parse(
+    execFileSync(
+      await exiftoolPath(),
+      ['-j', '-G', '-a', ...tags.map((tag) => '-' + tag), ...images.map((path) => './' + path)],
+      { encoding: 'utf8' },
+    ),
+  )
+  if (rows.length !== images.length) throw Error('Incomplete ExifTool scan')
+  for (const { SourceFile, ...metadata } of rows) {
+    if (Object.keys(metadata).length)
+      reject(Object.keys(metadata).join(', '), paths.indexOf(SourceFile.replace(/^\.\//, '')))
+  }
+}
+if (failures) process.exit(1)
+console.log(`PASS  ${paths.length} files checked for listing references and coordinates`)
+console.log(`PASS  ExifTool checked ${images.length} images. No EXIF, GPS, XMP, IPTC or ICC data found.`)
