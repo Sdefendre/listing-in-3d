@@ -1,7 +1,9 @@
 import * as T from 'three'
 import { Kit, glass, half, ink, lamp, oak, steel, white, type Finish } from './kit'
+import { circles, reflect } from './reflections'
+import { metal, quartz, finish } from './surface'
 import type { Sample } from './levels'
-const metal = new T.MeshStandardMaterial({ color: '#dadbdc', metalness: .66, roughness: .32 })
+
 const mirror = new T.MeshStandardMaterial({ color: '#d1d5d4', metalness: .56, roughness: .21 })
 export const gold = '#c29a58'
 export function art(
@@ -174,30 +176,130 @@ export function stools(k: Kit, n: number) {
   }
 }
 export function vanity(k: Kit, w: number, double = false, top: Finish = white, wood: Finish = white) {
-  chest(k, w, .838, .55, 2, wood)
-  k.box(top, 0, .884, 0, w + .023, .066, .6, .019)
-  for (const x of double ? [-w * .244, w * .244] : [0]) {
-    k.tube('#dad7ce', x, .922, 0, .213, .021, .187, 32).scale.z = .711
-    k.tube(metal, x, 1.007, -.204, .019, .187)
-    k.box(metal, x, 1.095, -.137, .042, .04, .16)
+  const stone = top === white ? quartz : typeof top === 'string' ? finish(top, 'stone', .22) : top
+  const base = wood === white || typeof wood !== 'string' ? wood : finish(wood, 'wood', .51)
+  const taps = double ? [-w * .244, w * .244] : [0]
+  k.box('#494238', 0, .087, 0, w - .09, .168, .46)
+  k.box(base, 0, .459, 0, w, .737, .53)
+  for (let i = 0; i < (double ? 3 : 2); i++) {
+    const dx = w / (double ? 3 : 2),
+      x = (i - (double ? 1 : .5)) * dx,
+      drawers = double && i === 1
+    const rows = drawers ? 3 : 1
+    for (let row = 0; row < rows; row++) {
+      const y = .116 + (.71 * (row + .5)) / rows
+      k.box(base, x, y, .274, dx - .011, .71 / rows - .012, .027, .005)
+      if (drawers) k.box(metal, x, y, .311, .128, .014, .029, .005)
+      else k.box(metal, x - Math.sign(x) * (dx / 2 - .058), .665, .311, .016, .128, .03, .005)
+    }
+  }
+  k.box(stone, 0, .874, 0, w + .018, .079, .604, .008)
+  if (wood === white) k.box(stone, 0, .964, -.279, w, .13, .046)
+  if (double) reflect(k, circles(w * .244, .388), 0, 1.608, -.251, ['shower', 'double'])
+  else {
+    art(k, mirror, 0, 1.6, -.265, w * .88, .909, white)
+    reflect(k, new T.PlaneGeometry(w * .88, .908), 0, 1.6, -.24, [
+      'powder',
+      'flamingo',
+      'vanity',
+      'paris-bath',
+    ])
+  }
+  for (const x of taps) {
+    const faucet = top !== white ? metal : double ? metal : brass
+    // Narrow sloping bowl with an inset drain and a rolled porcelain rim.
+    const bowl = k.at(x, .915, .054)
+    bowl.root.scale.z = .69
+    bowl.tube('#d1ccc0', 0, .004, 0, .231, .009, .219, 48)
+    bowl.tube('#ebe8df', 0, .011, 0, .184, .007, .196, 48)
+    bowl.ring(white, 0, .009, 0, .228, .012).rotation.x = half
+    bowl.tube(metal, 0, .018, -.044, .024, .004)
+    k.tube(faucet, x, 1.003, -.185, .019, .181)
+    k.beam(faucet, [x, 1.092, -.185], [x, 1.091, -.039], .019)
+    k.tube(faucet, x, 1.077, -.039, .021, .042)
+    for (const sign of [-1, 1]) {
+      k.tube(faucet, x + sign * .112, .947, -.171, .028, .066, .037)
+      k.box(faucet, x + sign * .142, .987, -.171, .1, .016, .021, .006)
+    }
     if (double) {
-      k.tube(mirror, x, 1.608, -.274, .401, .024, .4, 48).rotation.x = half
-      k.ring(gold, x, 1.608, -.246, .403, .015)
-    } else art(k, mirror, x, 1.6, -.265, w * .88, .909, white)
-    for (const dx of [-.134, 0, .134]) k.ball(lamp, x + dx, 2.16, -.138, .056)
+      k.tube(mirror, x, 1.608, -.274, .4, .024, .4, 48).rotation.x = half
+      k.ring(gold, x, 1.608, -.246, .403, .019)
+    }
+    if (typeof wood !== 'string') continue
+    k.box(faucet, x, 2.227, -.218, .572, .082, .105, .014)
+    for (const dx of [-.213, 0, .213]) {
+      k.tube(faucet, x + dx, 2.195, -.119, .041, .079)
+      k.tube(lamp, x + dx, 2.119, -.119, .059, .125, .083, 24)
+    }
+  }
+  if (double) {
+    plant(k.at(0, .917, -.024), .35)
+    for (const sign of [-1, 1]) {
+      const r = k.at(sign * (w / 2 + .096), 1.5, -.187)
+      r.ring(brass, 0, 0, 0, .103, .009)
+      r.box(white, 0, -.239, .034, .128, .32, .066, .03)
+    }
+  } else {
+    k.tube('#e4d8c1', w * .375, 1.012, -.151, .045, .205)
+    k.tube(metal, w * .375, 1.132, -.151, .016, .044)
+  }
+  k.shade(0, 0, w * 1.53, 1.12)
+}
+export const brass = finish('#c39a66', 'steel', .38)
+export function towel(k: Kit, color: Finish = white) {
+  k.box(metal, 0, 0, 0, .789, .026, .039, .01)
+  for (const x of [-.175, .175]) {
+    k.box(color, x, -.235, .022, .309, .497, .063, .029)
+    for (const y of [-.411, -.435]) k.box(color, x, y, .058, .309, .012, .008)
   }
 }
 export function shower(k: Kit, curtain?: Finish) {
   k.box(white, 0, .088, 0, 1.443, .176, .834, .05)
-  k.box(curtain ?? glass, 0, 1.13, .39, 1.41, 1.87, .019)
+  if (curtain) {
+    const pleats = new T.PlaneGeometry(1.44, 1.922, 72, 12)
+    const p = pleats.attributes.position
+    for (let i = 0; i < p.count; i++) {
+      const x = p.getX(i),
+        y = p.getY(i)
+      p.setZ(i, .038 * Math.sin(37 * x + .28 * y) + .012 * Math.sin(65 * x - y))
+    }
+    pleats.computeVertexNormals()
+    k.part(pleats, curtain, 0, 1.057, .39)
+    for (let j = 0; j < 10; j++)
+      k.ring(metal, -.65 + j * .144, 2.047, .395, .044, .006).rotation.y = half
+  } else {
+    k.box(glass, 0, 1.13, .39, 1.41, 1.87, .016)
+    for (const x of [-.69, .69]) k.box(metal, x, 1.13, .39, .021, 1.87, .023)
+    for (const y of [.87, 1.29]) k.box(metal, .386, y, .43, .032, .035, .111)
+    k.tube(metal, .386, 1.08, .464, .015, .448)
+    for (let i = 0; i < 7; i++) {
+      for (let j = 0; j < 3; j++)
+        k.box(
+          finish('#dedbd4', 'stone', .38),
+          (j - 1) * .472,
+          .199 + i * .355,
+          -.367,
+          .469,
+          .352,
+          .026,
+        )
+    }
+    k.box(quartz, 0, .915, -.281, .412, .032, .151)
+    for (const x of [-.083, .057]) k.tube(x > 0 ? '#ab8866' : '#697248', x, 1.021, -.28, .041, .19)
+  }
   k.box(metal, 0, 2.079, .39, 1.45, .035, .038)
   k.tube(steel, 0, 1.58, -.344, .017, .737)
   k.tube(metal, 0, 1.965, -.236, .12, .046)
 }
 export function toilet(k: Kit) {
-  k.box(white, 0, .512, -.231, .43, .675, .191, .066)
-  k.ball(white, 0, .257, 0, .227, .219, .305)
-  k.tube(white, 0, .442, .035, .229, .066, .223, 28).scale.z = 1.225
+  k.box('#f9f7f1', 0, .512, -.231, .43, .675, .191, .063)
+  k.box(white, 0, .869, -.231, .465, .046, .215, .022)
+  k.tube(metal, 0, .898, -.23, .028, .011)
+  k.tube(white, 0, .136, 0, .121, .247, .176).scale.z = 1.4
+  k.ball(white, 0, .299, 0, .218, .163, .29, 2)
+  k.tube('#c5bcb2', 0, .41, .035, .215, .012, .216, 32).scale.z = 1.25
+  k.tube(white, 0, .437, .035, .225, .034, .219, 40).scale.z = 1.25
+  k.tube(white, 0, .462, .035, .218, .014, .225, 40).scale.z = 1.25
 }
 export function screen(k: Kit, sample: Sample, w = 1.18) {
   const tv = sample('tv')

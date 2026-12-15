@@ -1,3 +1,5 @@
+import * as T from 'three'
+import {reflect} from './reflections'
 import type { Occlusion } from './occlusion'
 import { Kit, half, ink, lamp, white, glass, steel, walnut, pool } from './kit'
 import {
@@ -154,12 +156,19 @@ function bathroom(k: Kit) {
     b.box('#adaeb3', x, .431, .61, .369, .598, .03, .01)
     b.box(ink, x + (-.894 - x) * .71, .617, .639, .024, .219, .026)
   }
+  for (const x of [-1.093,-.7]) {
+    for (const dx of [-.159,.159]) b.box('#b2b3b8',x+dx,.43,.632,.047,.596,.017)
+    for (const y of [.157,.706]) b.box('#b2b3b8',x,y,.632,.363,.044,.017)
+  }
+  b.tube(white,-.623,1.071,.16,.034,.182)
+  b.box(ink,-.621,1.19,.178,.017,.042,.056)
   b.tube(white, -1.24, 1.06, .092, .043, .178)
   b.tube(ink, -1.24, 1.16, .092, .021, .044)
   b.box(ink, -.894, 1.09, .129, .047, .22, .04)
   b.box(ink, -.894, 1.19, .209, .042, .041, .18)
   for (const x of [-1.08, -.71]) b.tube(ink, x, 1.01, .133, .037, .085)
   b.tube(mirror, -.894, 1.64, .058, .388, .061, .388, 36).rotation.x = half
+  reflect(b,new T.CircleGeometry(.384,56),-.894,1.64,.093,['bathroom'])
   b.ring(led, -.894, 1.64, .103, .336, .018)
   b.shade(-.886, .38, 1.86, 1.4, .035, pool)
   b.box(white, .007, .42, .116, .446, .78, .214, .058)
@@ -170,6 +179,7 @@ function bathroom(k: Kit) {
   b.tube(white, .007, .43, .545, .221, .061, .217, 24).scale.z = 1.3
   b.tube('#bdd1d8', .007, .468, .545, .15, .01).scale.z = 1.34
   b.ring(white, .007, .472, .545, .188, .032).rotation.x = half
+  reflect(k,new T.PlaneGeometry(.801,1.946),-.138,1.13,-3.702,['bathroom'],.16)
   k.box(glass, -.138, 1.13, -3.72, .831, 1.964, .021)
   for (const x of [-.536, .274]) k.box(stainless, x, 1.128, -3.72, .016, 1.973, .029)
   k.box(stainless, -.13, .164, -3.72, .844, .02, .04)
@@ -177,6 +187,10 @@ function bathroom(k: Kit) {
   k.box(stainless, .22, 1.13, -3.684, .027, .397, .042)
   k.box(steel, -.354, 2.17, -4.18, .42, .029, .03)
   k.tube(steel, -.15, 2.1, -4.18, .118, .058)
+  const spot=k.at(.18,2.51,-2.95)
+  spot.box(steel,0,0,0,.28,.055,.106,.012)
+  spot.tube(stainless,0,-.078,0,.06,.113).rotation.z=.39
+  spot.ball(led,.026,-.135,0,.059,.021,.06)
 }
 function patio(k: Kit) {
   k.box('#dddcd4', -2.54, -.046, -6.22, 4.33, .086, 2.83)

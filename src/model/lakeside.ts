@@ -1,3 +1,4 @@
+import { finish } from './surface'
 import { glass, half, ink, lamp, white } from './kit'
 import {
   art,
@@ -16,6 +17,7 @@ import {
   stools,
   table,
   toilet,
+  towel,
   vanity,
 } from './fittings'
 import { arcade, billiards, hockey, hoops } from './games'
@@ -54,7 +56,7 @@ function living(l: Level, s: Sample) {
   art(l.high, s('fruit'), .45, 1.81, -4.89, .696, .991, white)
   const coffee = k.at(.19, 0, -2.28, -half)
   legs(coffee, 1.39, .68, .48, '#88522f')
-  glass.opacity = .31
+  glass.opacity = .094
   coffee.box(glass, 0, .497, 0, 1.524, .058, .867, .027)
   for (const x of [-.396, .396]) coffee.ball(gold, x, .558, 0, .156, .059, .076)
   chest(k.at(2.41, 0, -4.36), .64, .539, .592, 1)
@@ -158,11 +160,21 @@ function upstairs(l: Level, s: Sample) {
   k.box(white, 0, .912, 3.479, 3.1, .06, .073)
   for (let i = 0; i < 21; i++) k.box(white, -1.5 + i * .15, .452, 3.479, .044, .902, .044)
   for (const x of [-4.5, 4.5]) {
-    room(l, x, 2.5, 3, 3, s('tile', 3, 3, .5))
+    l.floor(finish('#ddcbb5', 'stone', .62), x, 2.5, 3, 3, true)
+    l.wall(x, 1, 3, 0, x > 0 ? [[-.98, .67, 'high']] : [])
+    l.wall(x - 1.5, 2.5, 3, half)
+    l.wall(x + 1.5, 2.5, 3, -half)
+    l.wall(x, 4, 3, Math.PI, [[0, .87, 'door']])
+    l.ceiling(x, 2.5, 3, 3)
     const pink = x > 0
-    shower(k.at(x - 1, 0, 2.37, half), s(pink ? 'fabric' : 'quilt', 1, 2))
+    shower(
+      k.at(x - 1, 0, pink ? 1.96 : 2.37, half),
+      s(pink ? 'fabric' : 'curtain', pink ? 2 : 1, pink ? 3 : 1, .92, pink ? 1.28 : 1.13),
+    )
     toilet(k.at(x, 0, 1.469))
     vanity(k.at(x + .98, 0, 1.98, -half), 1.43, false, pink ? '#243460' : white)
+    if (!pink) towel(l.high.at(x, 1.63, 1.148))
+    k.tube('#5a4439', x + .344, .148, 1.498, .132, .294, .095)
     if (pink) {
       art(l.high, s('flamingo'), 4.52, 1.87, 1.106, .65, .647, white)
       for (const x of [4.37, 4.67]) {
@@ -228,7 +240,20 @@ export const build = twoFloors(
     nightstands(coast, 1.263)
     coast.box(white, 0, .333, 2.17, 1.744, .666, .104)
     art(l.high, s('gold'), 5, 1.97, -4.88, 1.516, .868, white)
-    room(l, 5.5, .75, 3, 2.5, s('tile', 4, 4))
+    room(l, 5.5, .75, 3, 2.5, finish('#cdb99f', 'stone'))
+    l.high.box('#ece6d9', 5.34, 1.375, .074, .089, 2.75, 1.099)
+    for (let i = 0; i < 14; i++)
+      for (let j = 0; j < 5; j++) {
+        const color = ['#bbaa92', '#5a4940', '#e6dccf', '#948371', '#c4ada5'][
+          (i * 7 + j * j + Math.floor(i / 2)) % 5
+        ]
+        k.box(color, 5.45 + i * .099 + (j % 2) * .038, .948 + j * .036, -.309, .096, .033, .03)
+        if (i < 4) k.box(color, 5.397, .948 + j * .036, -.302 + i * .149, .025, .033, .145)
+      }
+    // Return wall and shower channel seen in the vanity mirror.
+    l.high.box(glass, 6.51, 1.09, 1.782, .84, 2.18, .021)
+    for (const x of [6.09,6.83]) l.high.box('#868882',x,1.09,1.776,.029,2.18,.027)
+    towel(l.high.at(6.851,1.61,1.19,-half))
     vanity(k.at(6.104, 0, -.078), 1.422)
     shower(k.at(4.549, 0, .445, half))
     room(l, -4.5, 3.25, 5, 5.5, s('wood', 5, 5))

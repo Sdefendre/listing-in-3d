@@ -143,7 +143,7 @@ export default {
       note: 'The round mirror lights up above the vanity. A glass screen separates the shower at the far end.',
       photos: ['bathroom', 'bathroom-vanity', 'bathroom-shower'],
       view: [0.18, -3.3, 41, 38, 4.4],
-      lens: [0.77, 1.51, -1.49, -23, 9, 95, 1013 / 1800],
+      lens: [0.74, 1.52, -1.36, -22, 10, 96, 1013 / 1800],
       pin: [0.15, -3.45],
       plan: [-0.65, -4.8, 1.7, 2.95],
     },

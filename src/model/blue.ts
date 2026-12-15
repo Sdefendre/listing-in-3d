@@ -1,3 +1,5 @@
+import * as T from 'three'
+import { finish } from './surface'
 import { white, ink, steel, oak, glass, lamp, half } from './kit'
 import {
   bed,
@@ -95,7 +97,7 @@ function meals(l: Level, s: Sample) {
   l.wall(-5, 2, 4, Math.PI, [[.061, .958, 'open']])
   table(k.at(-5.395, 0, -3.658), glass, 4, true, true)
   for (let i = 0; i < 14; i++) l.roof.at(-5.39, 2.48, -3.658, i * .449).tube(lamp, .169, 0, 0, .019, .273)
-  glass.opacity = .32
+  glass.opacity = .092
   l.high.box(white, -3.66, 1.14, -5.033, .883, 2.24, .025)
   l.high.box('#8aaeb5', -3.66, 1.15, -5.002, .78, 2.044, .043)
   for (let j = 0; j < 5; j++) l.high.box(white, -3.664, .466 + j * .339, -4.94, .792, .024, .014)
@@ -139,7 +141,14 @@ function mainBedroom(l: Level, s: Sample) {
   chest(tv, 1.686, .794, .511, 3, oak, white)
   plant(tv.at(0, .834, 0), .58)
   screen(tv.at(0, 1.685, -.18), s)
-  room(l, 5, .6, 4, 2.8, s('tile'))
+  room(l, 5, .6, 4, 2.8, finish('#dfd3bf', 'stone', .44))
+  k.box(s('carpet', 3, 2), 4.5, .009, .638, 1.622, .017, .697)
+  const arch = l.high.at(5.43, 1.704, -.696)
+  arch.box(l.pane, 0, -.286, 0, .901, .62, .027)
+  arch.tube(l.pane, 0, 0, 0, .45, .03, .45, 48).rotation.x = half
+  arch.part(new T.TorusGeometry(.458, .026, 8, 36, Math.PI), white, 0, 0, .027)
+  for (const y of [-.59, -.31, .006]) arch.box(white, 0, y, .036, .95, .032, .048)
+  for (const x of [-.464, .464]) arch.box(white, x, -.288, .036, .042, .633, .054)
   vanity(k.at(6.589, 0, .55, -half), 2.22, true)
   shower(k.at(4.131, 0, -.25))
   toilet(k.at(4.16, 0, 1.518, Math.PI))
@@ -148,8 +157,15 @@ function utilities(l: Level, s: Sample) {
   const k = l.base,
     tile = s('tile', 3, 3)
   room(l, -1.75, 6.25, 1.5, 2.5, tile)
-  vanity(k.at(-2.097, 0, 5.918, half), 1.24, false, white, '#be825e')
-  for (let i = 0; i < 3; i++) art(l.high, s('leaf'), -2.167 + i * .411, 1.62, 5.104, .33, .495, oak)
+  const bright = new T.MeshBasicMaterial({ color: 0xffface })
+  const rim = k.at(-2.097, 1.6, 5.918, half)
+  for (const sign of [-1, 1]) {
+    rim.box(bright, sign * .537, 0, -.236, .011, .899, .011)
+    rim.box(bright, 0, sign * .442, -.236, 1.084, .012, .011)
+  }
+  vanity(k.at(-2.097, 0, 5.918, half), 1.24, false, white, s('vanity', 1, 1, .49, 1.69))
+  for (let i = 0; i < 3; i++)
+    art(l.high, s(i === 1 ? 'bouquet' : 'leaf'), -2.167 + i * .411, 1.62, 5.104, .33, .495, oak)
   toilet(k.at(-1.699, 0, 7.008, Math.PI))
   room(l, .25, 6.25, 2.5, 2.5, tile)
   plant(k.at(-2.15, .943, 6.391), .36)
@@ -240,6 +256,11 @@ function upstairs(l: Level, s: Sample) {
   for (let i = 0; i < 24; i++) k.box(white, 2.092 + i * .166, .484, 1.49, .044, .968, .054)
   room(l, -4.25, 2.75, 3.5, 2.5, s('tile'), [[0, 1.137, 'window']], 1)
   vanity(k.at(-4.355, 0, 1.926), 2.171, true)
+  const plaque = l.high.at(-2.97, 1.76, 1.596)
+  for (let i = 0; i < 12; i++)
+    plaque
+      .at(0, 0, 0)
+      .ring('#a28763', Math.sin(i * .524) * .077, Math.cos(i * .524) * .077, 0, .069, .004)
   shower(k.at(-5.52, 0, 2.931, half))
 }
 export const build = twoFloors(
@@ -252,7 +273,7 @@ export const build = twoFloors(
     [5.71, 1.29, -1.435],
     [5.63, 1.26, -4.34],
     [4.55, 2.06, 4.57],
-    [-.41, 1.36, .99],
+    [-2.09, 1.97, 5.911],
   ],
   [
     [-.51, 1.6, -4.61],

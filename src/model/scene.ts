@@ -68,6 +68,7 @@ export function makeScene(
   renderer.shadowMap.autoUpdate = false
   renderer.setPixelRatio(Math.min(window.devicePixelRatio, innerWidth <= 700 ? 1.6 : 1.75))
   const lensCamera = new T.PerspectiveCamera(60, 1, 0.025, 45)
+  lensCamera.layers.enable(1)
   const stage = canvas.parentElement!
   let lens: (typeof places)[number]['lens']
   let pan = 0,
@@ -83,6 +84,10 @@ export function makeScene(
   environment.dispose()
   generator.dispose()
   const model = build(world, () => redraw(true))
+  const reflections: T.Object3D[] = []
+  world.traverse((obj) => {
+    if (obj.userData.views) reflections.push(obj)
+  })
   const sky = new T.HemisphereLight()
   const sun = new T.DirectionalLight()
   sun.castShadow = true
@@ -222,6 +227,8 @@ export function makeScene(
   function go(index: number, eyeLevel = false, instant = false, level = 0) {
     floor = level
     selected = index
+    for (const panel of reflections)
+      panel.visible = eyeLevel && panel.userData.views.includes(places[index]?.photos[0])
     lens = eyeLevel ? places[index]?.lens : undefined
     pan = pitch = 0
     magnification = 1

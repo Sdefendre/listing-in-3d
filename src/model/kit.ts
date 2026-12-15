@@ -1,4 +1,5 @@
 import * as T from 'three'
+import { Reflector } from 'three/addons/objects/Reflector.js'
 import { metal, finish as grain } from './surface'
 import type { Occlusion } from './occlusion'
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js'
@@ -119,10 +120,16 @@ export class Kit {
     return mesh
   }
   bake(occlusion?: Occlusion) {
+    const panels: Reflector[] = []
     const batches = new Map<T.Material, T.BufferGeometry[]>()
     this.root.updateMatrixWorld()
     this.root.traverse((obj) => {
       if (!(obj instanceof T.Mesh)) return
+      if (obj instanceof Reflector) {
+        obj.matrixWorld.decompose(obj.position, obj.quaternion, obj.scale)
+        panels.push(obj)
+        return
+      }
       const m = obj.material
       const geo = obj.geometry.index ? obj.geometry.toNonIndexed() : obj.geometry
       if (m === plain) geo.deleteAttribute('uv')
@@ -137,6 +144,7 @@ export class Kit {
       mesh.castShadow = mesh.receiveShadow = !material.transparent
       group.add(mesh)
     }
+    for (const panel of panels) group.add(panel)
     this.root.clear()
     return group
   }
