@@ -501,7 +501,7 @@
   }
   .moods button {
     font-size: 14px;
-    height: 36px;
+    height: 44px;
   }
   #guide {
     height: 44px;
@@ -705,7 +705,7 @@
   }
   .in-room #guide {
     position: absolute;
-    top: 52px;
+    top: 60px;
     right: 0;
     height: 36px;
   }
