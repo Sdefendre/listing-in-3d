@@ -1,6 +1,6 @@
 import * as T from 'three'
 import { Kit, half, white, ink, oak, glass, lamp } from './kit'
-import { legs, plant, sofa } from './fittings'
+import { legs, plant } from './fittings'
 import type { Level, Sample } from './levels'
 
 function lounger(k: Kit, blue: boolean) {
@@ -98,6 +98,10 @@ export function poolside(l: Level, s: Sample, lake: boolean) {
         chair.ring(ink, 0, .699, -.19, .223, .019)
       }
   } else {
+    for (let i = 0; i < 5; i++)
+      shell.at(-4.93, 2.32, -6.412, i * 1.257).box(white, .317, 0, 0, .593, .049, .128, .02)
+    shell.tube(white, -4.93, 2.51, -6.412, .054, .415)
+    shell.ball(lamp, -4.93, 2.21, -6.412, .133, .081, .133)
     for (const x of [-6.96, 6.96]) k.box('#efe9dd', x, .763, -8.65, .1, 1.525, 7.2)
     k.box('#f0e9de', 0, .763, -12, 14, 1.525, .115)
     for (let i = 0; i < 17; i++) k.box(white, i * .85 - 6.8, .765, -11.91, .05, 1.55, .055)
@@ -123,7 +127,8 @@ export function poolside(l: Level, s: Sample, lake: boolean) {
     }
     const patio = k.at(-4.88, 0, -6.454)
     patio.box('#508928', 0, .053, 0, 4, .072, 2.864)
-    sofa(patio.at(-.08, .09, -.932), 2.59, s('wicker', 3, 2), '#28337b')
+    patio.box(s('wicker', 3, 1), -.08, .287, -.941, 2.561, .392, .921, .056)
+    patio.box(s('wicker', 3, 1), -.08, .68, -1.32, 2.561, .732, .185, .056)
     patio.box('#eee3d8', -.08, .524, -.845, 2.335, .169, .685, .08)
     patio.box('#eee3d8', -.08, .811, -1.23, 2.319, .513, .244, .098)
     for (const x of [-.91, .79]) patio.box('#28337b', x, .849, -1.041, .435, .452, .165, .076)
