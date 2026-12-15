@@ -1,6 +1,6 @@
 import type { Occlusion } from './occlusion'
 import { Kit, half, ink, lamp, white, glass, steel, walnut, oak, pool } from './kit'
-import { floor, stars, rug, horses, chairPrint, landscape, mandala, seascape } from './patterns'
+import { timber, gardenView, pane, floor, stars, rug, horses, chairPrint, landscape, mandala, seascape } from './patterns'
 import { dining, firstBedroom, frame, kitchen, living, secondBedroom, tvWall } from './furniture'
 
 const plaster = '#faf9f4'
@@ -52,15 +52,15 @@ function facade(k: Kit, length: number, openings: Opening[], course: Kit) {
             k.box('#9b5528', center + x, y, -.079, .31, y > 1.7 ? .29 : .64, .04, .017)
           }
       } else {
-        k.box('#9cbec2', center, 1.28, 0, w - .224, 1.6, .139)
-        k.box(white, center, 1.28, .078, .036, 1.6, .018)
+        k.face(gardenView, center, 1.18, .072, w - .28, 1.775)
+        k.box(white, center, 1.18, .078, .021, 1.79, .018)
         for (const y of [.989, 1.52]) k.box(white, center, y, .078, w - .223, .036, .018)
       }
       k.tube(ink, a + .129, 1, 0, .049, .255).rotation.x = half
     } else {
-      k.box('#8cbbcb', center, 1.54, 0, w, 1.3, .062)
-      for (let i = 0; i < 12; i++)
-        k.box('#eaeada', center, .967 + i * .102, .076, w, .075, .032).rotation.x = .17
+      k.box(pane, center, 1.54, 0, w, 1.3, .062)
+      for (let i = 0; i < 27; i++)
+        k.box('#f1f0e6', center, .917 + i * .048, .076, w, .033, .042).rotation.x = .21
       k.box(white, center, 1.49, 0, w, .057, .213)
       k.box(white, center, .875, 0, w + .16, .081, .321)
     }
@@ -212,10 +212,10 @@ export function structure(occlusion: Occlusion) {
   exterior(east, 4.85, 0, -half, 9.6, [[-3.18, 1.35]])
   frame(east.at(4.72, 1.48, -1.42, -half), 0, 0, 0, 1.02, .873, landscape)
   exterior(west, -4.6, 0, half, 9.6, [
-    [-2.58, 2.03],
-    [2.31, 1.28],
+    [-2.85, 2.4],
+    [2.56, 1.15],
   ])
-  frame(west.at(-4.48, 1.51, -.875, half), 0, 0, 0, .8, .976)
+  frame(west.at(-4.48, 1.51, -1.14, half), 0, 0, 0, .758, 1.016)
   const tv = new Kit(),
     divider = new Kit(),
     closet = new Kit(),
@@ -225,6 +225,10 @@ export function structure(occlusion: Occlusion) {
   wall(tv.at(-1, 0, .65), -1.08, 1.08)
   wall(tv.at(-4.32, 0, .65), -.28, .28)
   tvWall(tv)
+  tv.box(timber, -3.36, 2.398, .702, 2.56, .384, .12)
+  tv.box(timber, .565, 2.398, .702, .97, .384, .12)
+  for (const x of [-4.035, -2.1, .1]) tv.box(white, x, 1.106, .686, .053, 2.212, .198)
+  tv.box(white, -3.06, 2.18, .686, 1.97, .052, .198)
   wall(divider.at(1.05, 0, 0, half), -4.8, -.63)
   wall(divider.at(1.05, 0, 0, half), 1.66, 4.8)
   frame(divider.at(1.17, 1.47, -4.13, half), 0, 0, 0, .62, .41, seascape)

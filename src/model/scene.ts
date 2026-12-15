@@ -1,7 +1,8 @@
 import * as T from 'three'
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js'
 import { Occlusion } from './occlusion'
-import { finishes } from './patterns'
+import { ceilingFixtures } from './furniture'
+import { pane, gardenView, finishes } from './patterns'
 import { garden } from './garden'
 import { structure } from './structure'
 import { Kit, lamp, pool } from './kit'
@@ -69,6 +70,7 @@ export function makeScene(canvas: HTMLCanvasElement, onChange: () => void, onDra
   world.add(...Object.values(house), ...Object.values(yard))
   const interior = new Kit()
   interior.box('#f7f5ef', .125, 2.64, 0, 9.57, .105, 9.75)
+  ceilingFixtures(interior)
   const ceiling = interior.bake(occlusion)
   world.add(ceiling)
   const shadow = new Kit()
@@ -88,7 +90,7 @@ export function makeScene(canvas: HTMLCanvasElement, onChange: () => void, onDra
     [0.37, 1.37, 4],
     [2.25, 1.48, -4.2],
     [1.58, 1.37, 2.58],
-    [-2.57, 2.17, -2.36],
+    [-3.83, 1.886, -2.1],
     [-.29, 1.77, -2.44],
     [-3.44, 1.96, 5.5],
   ].map(([x, y, z]) => {
@@ -139,6 +141,8 @@ export function makeScene(canvas: HTMLCanvasElement, onChange: () => void, onDra
     sun.color.setHex(m.sun)
     sun.intensity = indoors ? m.power * .47 : m.power
     lamp.emissiveIntensity = m.lamps
+    pane.emissiveIntensity = [1.26, .55, .025][index]
+    gardenView.emissive.setScalar([.85, .4, .008][index])
     pool.opacity = m.lamps * 0.43
     lamps.forEach((p, i) => {
       p.intensity = indoors && !index ? [.07, 1.5, .08, .12, 1.08, .85, .04][i] : m.lamps * 2.38

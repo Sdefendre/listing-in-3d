@@ -26,6 +26,8 @@ export const rug = finish('rug', 3, 5)
 export const timber = finish('timber', 1.45, 1.94)
 timber.color.set('#ad947a')
 export const wood = finish('oak')
+export const tabletop = wood.clone()
+tabletop.color.setRGB(2.85, 3.28, 3.38)
 export const darkWood = finish('walnut', 1, 2, .47)
 export const horses = finish('horses')
 export const print = finish('rings')
@@ -33,3 +35,16 @@ export const landscape = finish('trees')
 export const seascape = finish('sea')
 export const chairPrint = finish('chair')
 export const mandala = finish('mandala')
+
+export const appliances = {
+  fridge: finish('fridge', 1, 1, .38, .26),
+  oven: finish('range', 1, 1, .33, .19),
+  microwave: finish('microwave', 1, 1, .29, .24),
+}
+export const splash = finish('splash', 6, 1.35, .22)
+export const marble = finish('marble', 2, 1, .36)
+export const stainless = new T.MeshStandardMaterial({ color: '#d5d5d2', metalness: .67, roughness: .36 })
+export const gardenView = finish('garden')
+gardenView.emissiveMap = gardenView.map
+export const pane = new T.MeshStandardMaterial({ color: '#dedfcf', emissive: '#c9e8ff' })
+export const screen = new T.MeshStandardMaterial({ color: '#161618', metalness: .26, roughness: .28 })
