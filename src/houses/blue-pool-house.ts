@@ -117,7 +117,7 @@ export default {
       'Pull up a stool at the white counter. The coffee maker sits next to the stainless fridge.',
       ['kitchen', 'coffee'],
       [-7, -2, 4, 4],
-      [-3.17, 1.39, -3.141, -162, 4, 63, 1.5],
+      [-3.186, 1.36, -3.391, -162, 3, 63, 1.5],
     ),
     stop(
       'Breakfast nook',
@@ -166,7 +166,7 @@ export default {
       'Choose from table tennis, air hockey and foosball. The brick wall runs alongside the ping pong table.',
       ['games', 'foosball'],
       [1.5, 2, 5.5, 5.5],
-      [2.79, 1.41, 2.536, 142, 6, 71, 1.5],
+      [3.242, 1.41, 2.658, 154, 7, 71, 1.5],
     ),
     stop(
       'Lanai',
@@ -215,7 +215,7 @@ export default {
       'Wood frames surround the two round mirrors over a long white counter.',
       ['double'],
       [-6, 1.5, 3.5, 2.5],
-      [-4.68, 1.42, 3.01, 36, 5, 69, 1.5],
+      [-4.719, 1.38, 3.318, 22, 5, 70, 1.5],
       1,
     ),
   ],

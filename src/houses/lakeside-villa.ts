@@ -153,7 +153,7 @@ export default {
       'A narrow band of mosaic tile runs behind the sink. The shower has a glass door.',
       ['vanity', 'shower'],
       [4, -.5, 3, 2.5],
-      [5.66, 1.4, 1.27, 3, 3, 64, .75],
+      [5.608, 1.41, 1.228, 4, 5, 69, .75],
     ),
     stop(
       'Lanai',
@@ -186,7 +186,7 @@ export default {
       'The Paris prints continue on the shower curtain in the adjoining bathroom.',
       ['paris-bath'],
       [-6, 1, 3, 3],
-      [-4.59, 1.35, 3.37, 1, 10, 82, .75],
+      [-4.46, 1.36, 3.444, -6, 9, 79, .75],
       1,
     ),
     stop(
@@ -210,7 +210,7 @@ export default {
       'Pink towels and flamingos pick up the pattern on the shower curtain.',
       ['flamingo'],
       [3, 1, 3, 3],
-      [4.97, 1.44, 2.66, 39, 7, 78, 4 / 3],
+      [4.78, 1.42, 2.78, 38, 8, 76, 4 / 3],
       1,
     ),
   ],

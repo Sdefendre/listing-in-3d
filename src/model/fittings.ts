@@ -320,7 +320,21 @@ export function vanity(k: Kit, w: number, double = false, top: Finish = white, w
       else k.box(metal, x - Math.sign(x) * (dx / 2 - .058), .665, .311, .016, .128, .03, .005)
     }
   }
-  k.box(stone, 0, .874, 0, w + .018, .079, .604, .008)
+  // Cut the sinks through the worktop so the drain sits below the lip.
+  const slab = new T.Shape()
+  const edge = w / 2 + .009
+  slab.moveTo(-edge, -.302)
+  slab.lineTo(-edge, .302)
+  slab.lineTo(edge, .302)
+  slab.lineTo(edge, -.302)
+  slab.closePath()
+  for (const x of taps) {
+    const hole = new T.Path()
+    hole.absellipse(x, -.054, .242, .164, 0, Math.PI * 2, false, 0)
+    slab.holes.push(hole)
+  }
+  const worktop = new T.ExtrudeGeometry(slab, { depth: .079, bevelEnabled: false, curveSegments: 24 })
+  k.part(worktop, stone, 0, .835, 0).rotation.x = -half
   if (wood === white) k.box(stone, 0, .964, -.279, w, .13, .046)
   if (double) reflect(k, circles(w * .244, .388), 0, 1.608, -.251, ['shower', 'double'])
   else {
@@ -336,11 +350,27 @@ export function vanity(k: Kit, w: number, double = false, top: Finish = white, w
     const faucet = top !== white ? metal : double ? metal : brass
     // Narrow sloping bowl with an inset drain and a rolled porcelain rim.
     const bowl = k.at(x, .915, .054)
-    bowl.root.scale.z = .69
-    bowl.tube('#d1ccc0', 0, .004, 0, .231, .009, .219, 48)
-    bowl.tube('#ebe8df', 0, .011, 0, .184, .007, .196, 48)
-    bowl.ring(white, 0, .009, 0, .228, .012).rotation.x = half
-    bowl.tube(metal, 0, .018, -.044, .024, .004)
+    bowl.root.scale.z = .68
+    const section = [
+      [0, -.078],
+      [.099, -.074],
+      [.168, -.058],
+      [.202, -.036],
+      [.225, -.007],
+      [.233, 0],
+      [.244, .001],
+      [.25, -.005],
+    ]
+    const porcelain = new T.LatheGeometry(
+      section.map(([r, y]) => new T.Vector2(r, y)),
+      48,
+    )
+    porcelain.name = 'drape'
+    const enamel = finish('#fffdf5', 'stone', .21)
+    enamel.side = T.DoubleSide
+    bowl.part(porcelain, enamel, 0, 0, 0)
+    bowl.tube(metal, 0, -.073, 0, .024, .009)
+    bowl.ring('#645d59', 0, -.067, 0, .022, .002).rotation.x = half
     k.tube(faucet, x, 1.003, -.185, .019, .181)
     k.beam(faucet, [x, 1.092, -.185], [x, 1.091, -.039], .019)
     k.tube(faucet, x, 1.077, -.039, .021, .042)

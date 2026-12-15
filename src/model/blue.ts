@@ -46,7 +46,6 @@ function lounge(l: Level, s: Sample) {
   for (const z of [-5, 1]) l.high.box(l.wallColor, 3.19, 3.831, z, 1.67, 2.322, .149)
   l.high.box(white, 3.21, 2.754, -2, 1.69, .105, 6.084)
   l.high.box(l.wallColor, 2.16, 1.41, 1.08, 1.54, 2.851, .249)
-  l.high.box(white, 1.94, 2.972, .969, 1.24, .076, .116).rotation.z = .51
   l.high.box(l.wallColor, -3, 2.47, -2, .144, .61, 6)
   const rail = l.high.at(2.37, 2.698, -2, -half)
   rail.box(white, 0, 0, 0, 6, .148, .202)
@@ -54,12 +53,13 @@ function lounge(l: Level, s: Sample) {
   for (let i = 0; i < 36; i++) rail.box(white, -2.91 + i * .166, .49, 0, .044, .98, .052)
   l.high.box(l.wallColor, 3.83, 3.94, -2, .106, 2.44, 6.04)
   l.high.box(white, 3.12, 4.95, -2, 1.6, .16, 6)
-  const stair = l.high.at(2.26, 2.631, .936, -half)
+  const stair = l.high.at(2.19, 2.631, .314, -half)
   for (let i = 0; i < 10; i++) {
-    const post = stair.at(.171 * i, -.122 * i, 0)
-    post.box(white, 0, .471, 0, .049, .937, .049)
+    const post = stair.at(.068 * i, -.062 * i, 0)
+    post.box(white, 0, .471, 0, .039, .937, .039)
+    post.box(l.wallColor, 0, -.145, 0, .072, .296, .274)
   }
-  for (const y of [.016, .947]) stair.beam(white, [0, y, 0], [1.712, y - 1.22, 0], .054)
+  for (const y of [.016, .947]) stair.beam(white, [0, y, 0], [.681, y - .62, 0], .054)
   const wall = k.at(2.349, 0, -2.75, -half)
   const stone = s('stones', 2, 6, .73)
   wall.box(stone, 0, 1.33, 0, 2.153, 2.66, .228)
@@ -94,6 +94,8 @@ function lounge(l: Level, s: Sample) {
   k.tube(basket, -.114, .262, -2.41, .527, .477, .511, 42)
   k.tube('#ded3bc', -.114, .508, -2.41, .519, .02, .525, 42)
   k.shade(-.114, -2.41, 1.82, 1.82, .044)
+  for (let j = 0; j < 12; j++)
+    k.ring('#c8b696', -.114, .523, -2.41, .028 + j * .043, .009).rotation.x = half
   const display = k.at(-.114, .523, -2.41)
   display.tube('#cfb994', 0, .103, 0, .045, .206, .072)
   for (let i = 0; i < 8; i++) {
@@ -128,6 +130,8 @@ function meals(l: Level, s: Sample) {
   for (const x of [-4.05, -3.274]) l.high.box(white, x, 1.12, -4.942, .062, 2.218, .055)
   for (let j = 0; j < 5; j++) l.high.box(white, -3.664, .466 + j * .339, -4.94, .792, .024, .014)
   const run = k.at(-6.577, 0, .165, half)
+  for (const x of [-3.88, -5.936])
+    for (const z of [-1.363, .714]) l.roof.tube(lamp, x, 2.747, z, .071, .021)
   const quartz = finish('#f8f5ed', 'stone', .38)
   cabinets(run, 6, quartz)
   run.box(s('splash', 6, 2), 0, 1.247, -.239, 3.51, .613, .073)
@@ -155,8 +159,23 @@ function meals(l: Level, s: Sample) {
   }
   stools(k.at(-2.818, 0, -.751, -half), 3)
   k.box(l.wallColor, -3.05, 1.33, 1.038, .109, 2.65, 1.857)
-  k.box(steel, -3.59, 1.03, 1.334, .836, 2.064, .969, .047)
-  const fridge = k.at(-3.59, 1.04, .838, Math.PI)
+  k.box(steel, -4.077, 1.03, 1.334, .836, 2.064, .969, .047)
+  for (let i = 0; i < 3; i++) {
+    const jar = k.at(-3.52, 2.342, .093 + i * .307)
+    jar.tube(brass, 0, .118, 0, .089, .247, .089, 8)
+    jar.tube(ink, 0, .243, 0, .095, .016)
+  }
+  k.box(white, -3.52, 2.16, .342, .593, .348, .976)
+  k.box('#f6f2eb', -3.52, 2.127, -.16, .559, .26, .026, .012)
+  k.box(brass, -3.52, 2.028, -.186, .096, .011, .018)
+  k.box(white, -3.51, 1.696, .295, .574, .596, .849)
+  k.box('#ede9de', -3.52, 1.693, -.133, .547, .54, .034, .013)
+  k.box(brass, -3.288, 1.55, -.161, .014, .117, .019)
+  for (const z of [.112, .571]) {
+    k.box(white, -3.829, 2.16, z, .041, .344, .452, .011)
+    k.tube(brass, -3.87, 2.079, z, .009, .132)
+  }
+  const fridge = k.at(-4.077, 1.04, .838, Math.PI)
   fridge.face(s('fridge'), 0, 0, 0, .822, 1.991)
   for (const x of [-.049, .049]) fridge.box(steel, x, .106, .044, .023, .806, .062, .01)
   fridge.box(white, 0, 1.21, -.184, .874, .374, .538, .014)
@@ -271,7 +290,7 @@ function utilities(l: Level, s: Sample) {
   l.floor(tile, 2.25, 1.5, 1.5, 1)
   l.ceiling(-.5, 3, 4, 4)
   stairs(k.at(.825, 0, 1.22), 3.584)
-  room(l, 4.25, 4.75, 5.5, 5.5, '#ac9e93')
+  room(l, 4.25, 4.75, 5.5, 5.5, finish('#b7aaa0', 'stone'))
   const feature = l.high.at(6.899, 0, 4.75, -half)
   feature.box(s('brick', 8, 2), 0, 1.356, 0, 5.33, 2.695, .038)
   feature.ring(ink, .15, 1.663, .047, .412, .023)
@@ -286,14 +305,29 @@ function utilities(l: Level, s: Sample) {
   l.high.box(white, 6.8, 2.15, 3.561, .169, .337, .89, .039)
   for (const rotation of [-.79, .79])
     feature.box(white, 1.67, 1.639, .064, .695, .108, .04).rotation.z = rotation
+  for (const z of [2.547, 6.96]) for (const x of [2.05, 6.432]) l.roof.tube(lamp, x, 2.747, z, .071, .021)
   const pendant = l.roof.at(4.95, 2.18, 4.432, half)
   for (const x of [-.54, .54]) pendant.tube(ink, x, .292, 0, .009, .584)
   for (const z of [-.12, .12])
     for (const y of [-.107, .107]) pendant.box(ink, 0, y, z, 1.131, .014, .018)
+  for (const x of [-.557, .557]) {
+    for (const z of [-.117, .117]) pendant.box(ink, x, 0, z, .018, .228, .018)
+    for (const y of [-.107, .107]) pendant.box(ink, x, y, 0, .02, .018, .252)
+  }
   for (let i = 0; i < 5; i++) pendant.ball(lamp, i * .213 - .426, 0, 0, .056, .081, .056)
+  const drinks = k.at(6.277, 0, 3.141)
+  drinks.tube(ink, 0, .501, 0, .032, .973)
+  drinks.tube(ink, 0, .029, 0, .289, .042)
+  drinks.tube(oak, 0, .993, 0, .381, .046, .381, 36)
+  for (const sign of [-1, 1]) {
+    const stool = drinks.at(-.114, 0, sign * .471)
+    stool.tube('#e5aa28', 0, .691, 0, .174, .043)
+    legs(stool, .241, .239, .679, '#e6aa2e', .017)
+    stool.ring('#e0a423', 0, .247, 0, .172, .012).rotation.x = half
+  }
   tennis(k.at(5.513, 0, 5.366, half))
-  hockey(k.at(2.731, 0, 3.982, half))
-  foosball(k.at(3.271, 0, 6.41))
+  hockey(k.at(2.731, 0, 4.795, half))
+  foosball(k.at(3.271, 0, 6.719))
   screen(k.at(4.35, 1.73, 2.119), s)
   legs(k.at(4.39, 0, 2.447), 2.234, .349, .961)
   k.box('#755037', 4.39, .982, 2.45, 2.696, .082, .501)
@@ -439,7 +473,7 @@ export const build = twoFloors(
     ],
     windows: [
       [-3.48, 1.58, -2.74],
-      [1.78, 1.5, -.41],
+      [1.652, 1.5, -1.813],
       [2.84, 1.63, -2.67],
       [-2.83, 1.53, 2.9],
     ],
