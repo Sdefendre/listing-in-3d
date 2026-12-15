@@ -1,13 +1,16 @@
 import { readFileSync } from 'node:fs'
 import { defineConfig } from 'vite'
+import { stays } from './src/catalog.ts'
+import { listing, picker } from './scripts/pages.ts'
 
 const SITE_ORIGIN = 'https://listing-in-3d.vercel.app'
+const stayFor = (url) => stays.find((stay) => '/' + stay.slug === url?.split('?')[0].replace(/\/$/, ''))
 
 export default defineConfig({
   appType: 'mpa',
   build: {
     rolldownOptions: {
-      input: ['index.html', '404.html'],
+      input: ['index.html', 'listing.html', '404.html'],
       output: {
         codeSplitting: {
           groups: [
@@ -20,21 +23,37 @@ export default defineConfig({
   },
   plugins: [
     {
-      name: 'social-urls',
-      transformIndexHtml(html) {
-        return html.replaceAll('__SITE_ORIGIN__', SITE_ORIGIN)
+      name: 'stay-pages',
+      enforce: 'post',
+      transformIndexHtml(html, ctx) {
+        const page = html.replaceAll('__SITE_ORIGIN__', SITE_ORIGIN).replace('__CARDS__', picker())
+        const stay = stayFor(ctx.originalUrl)
+        return stay ? listing(page, stay) : page
       },
-    },
-    // Match a static host that uses the built 404 page on a missing route.
-    {
-      name: 'preview-404',
+      generateBundle(_, bundle) {
+        const template = bundle['listing.html']
+        for (const stay of stays) {
+          const fileName = stay.slug + '.html'
+          this.emitFile({ type: 'asset', fileName, source: listing(template.source, stay) })
+        }
+        delete bundle['listing.html']
+      },
+      configureServer(server) {
+        server.middlewares.use((req, res, next) => {
+          if (stayFor(req.url)) req.url = '/listing.html'
+          next()
+        })
+      },
       configurePreviewServer(server) {
+        server.middlewares.use((req, res, next) => {
+          const stay = stayFor(req.url)
+          if (stay) req.url = '/' + stay.slug + '.html'
+          next()
+        })
         return () => {
           server.middlewares.use((req, res, next) => {
-            const path = req.url?.split('?')[0]
             if (
-              path === '/index.html' ||
-              path === '/404.html' ||
+              ['/index.html', '/404.html'].includes(req.url?.split('?')[0]) ||
               !req.headers.accept?.includes('text/html')
             )
               return next()

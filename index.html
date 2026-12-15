@@ -3,169 +3,40 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
-    <title>The Orlando House · Houseview</title>
-    <meta
-      name="description"
-      content="Explore a renovated two bedroom home in Orlando, Florida. Browse the photos or step through an interactive 3D model in daylight, at sunset and after dark."
-    />
-    <meta property="og:title" content="The Orlando House · Houseview" />
-    <meta property="og:description" content="A room by room tour of an Orlando home in 3D." />
+    <title>Central Florida homes in 3D · Houseview</title>
+    <meta name="description" content="Explore three Central Florida stays in photos and interactive 3D." />
+    <meta property="og:title" content="Central Florida homes in 3D · Houseview" />
+    <meta property="og:description" content="Explore three Central Florida stays in photos and interactive 3D." />
     <meta property="og:type" content="website" />
     <meta property="og:url" content="__SITE_ORIGIN__/" />
     <meta property="og:image" content="__SITE_ORIGIN__/house.webp" />
+    <meta property="og:image:alt" content="Cutaway of The Orlando House" />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:image" content="__SITE_ORIGIN__/house.webp" />
-    <meta property="og:image:width" content="1200" />
-    <meta property="og:image:height" content="630" />
-    <meta
-      property="og:image:alt"
-      content="A cutaway model of the house with its furnished rooms and garden"
-    />
     <meta name="theme-color" content="#ffffff" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="stylesheet" href="/src/styles.css" />
+    <link rel="stylesheet" href="/src/picker.css" />
+    <script>
+      function followLegacyLink() {
+        if (location.search || location.hash) location.replace('/orlando' + location.search + location.hash)
+      }
+      window.addEventListener('hashchange', followLegacyLink)
+      followLegacyLink()
+    </script>
   </head>
-  <body id="overview">
+  <body class="picker">
     <header>
       <div class="wrap bar">
-        <a class="brand" href="#overview"
-          ><img width="36" height="36" src="/favicon.svg" alt="" />Houseview</a
-        >
-        <nav aria-label="House">
-          <a href="#overview" aria-current="location">Overview</a>
-          <button data-photo="living-room">Photos</button>
-          <a href="#amenities">Amenities</a>
-          <a href="#notes">House notes</a>
-        </nav>
-        <div class="actions">
-          <button id="share" aria-label="Share"><i data-icon="share"></i><span>Share</span></button>
-          <button id="save" aria-label="Save" aria-pressed="false">
-            <i data-icon="heart"></i><span>Save</span>
-          </button>
-        </div>
+        <a class="brand" href="/"><img width="36" height="36" src="/favicon.svg" alt="" />Houseview</a>
+        <span class="region"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 1v4m0 14v4M1 12h4m14 0h4M4 4l3 3m10 10 3 3M4 20l3-3M17 7l3-3"/></svg>Central Florida</span>
       </div>
     </header>
     <main class="wrap">
-      <section class="intro" aria-labelledby="title">
-        <h1 id="title">The Orlando House</h1>
-        <div class="facts">
-          <span class="location"><i data-icon="palm"></i>Orlando, Florida</span>
-          <span>4 guests</span><span>2 bedrooms</span><span>2 beds</span><span>1 bath</span>
-        </div>
-      </section>
-      <section class="gallery" aria-label="Photos and tour">
-        <button class="hero" data-photo="living-room">
-          <img
-            src="/photos/living-room.webp"
-            alt="Teal sofa and wood coffee table facing the open kitchen"
-            fetchpriority="high"
-          />
-          <span class="all-photos"><i data-icon="grid"></i>View all <span id="count"></span> photos</span>
-        </button>
-        <button class="small" data-photo="kitchen">
-          <img
-            src="/photos/kitchen.webp"
-            alt="Kitchen with white cabinets, black tile and a wood dining table"
-          />
-        </button>
-        <button class="small" data-photo="bedroom-one-quilt">
-          <img
-            src="/photos/bedroom-one-quilt.webp"
-            alt="Bedroom with a golden patterned quilt and a desk"
-          />
-        </button>
-        <button class="launch" data-tour>
-          <span class="launch-copy"
-            ><i data-icon="cube"></i><span>Explore the<br />house in 3D</span>
-            <span class="start">Start tour <i data-icon="arrow"></i></span>
-          </span>
-          <img src="/model.webp" alt="" />
-        </button>
-      </section>
-      <section class="highlights" aria-label="Home highlights">
-        <div>
-          <i data-icon="home"></i>
-          <div>
-            <h2>Entire home</h2>
-            <p>Private entrance</p>
-          </div>
-        </div>
-        <div>
-          <i data-icon="desk"></i>
-          <div>
-            <h2><span>Dedicated workspace</span><span>Workspace</span></h2>
-            <p>Desk and wifi</p>
-          </div>
-        </div>
-        <div>
-          <i data-icon="car"></i>
-          <div>
-            <h2>Free parking</h2>
-            <p>On the property</p>
-          </div>
-        </div>
-        <div>
-          <i data-icon="paw"></i>
-          <div>
-            <h2>Pet friendly</h2>
-            <p>Backyard access</p>
-          </div>
-        </div>
-      </section>
-      <section class="section about">
-        <h2>About this home</h2>
-        <div>
-          <p>
-            This newly renovated home in Orlando has two bedrooms and a shared bathroom. The living room
-            opens into a kitchen with a table for four. Step through the glass door at the end of the
-            kitchen to reach the backyard patio. The 3D tour was modeled from the listing photos.
-            Room sizes and connections are approximate.
-          </p>
-          <button data-tour class="text-link">
-            <i data-icon="cube"></i>Explore in 3D<i data-icon="arrow"></i>
-          </button>
-        </div>
-      </section>
-      <section class="section" id="amenities">
-        <h2>Amenities</h2>
-        <div>
-          <ul id="features"></ul>
-          <button class="outline" id="show-amenities">Show all amenities</button>
-        </div>
-      </section>
-      <section class="section" id="notes">
-        <h2>House notes</h2>
-        <ul id="rules"></ul>
-      </section>
+      <h1>Choose a home to explore</h1>
+      <p>Browse the photos or step inside with a guided 3D tour.</p>
+      <div class="collection">__CARDS__</div>
     </main>
-    <footer>
-      <div class="wrap">
-        <span>Houseview is an independent design concept, not affiliated with Airbnb.</span>
-        <a href="#overview">Back to top<i data-icon="up"></i></a>
-      </div>
-    </footer>
-    <dialog id="amenity-list" class="panel" aria-labelledby="amenity-title">
-      <div class="panel-title">
-        <h2 id="amenity-title">All amenities</h2>
-        <button aria-label="Close" class="round" data-close><i data-icon="close"></i></button>
-      </div>
-      <div class="groups"></div>
-    </dialog>
-    <dialog id="lightbox" aria-label="Photo gallery">
-      <div class="light-head">
-        <span id="counter"></span
-        ><button class="round" aria-label="Close photos" data-close><i data-icon="close"></i></button>
-      </div>
-      <figure>
-        <img alt="" draggable="false" />
-        <figcaption aria-live="polite"></figcaption>
-      </figure>
-      <button id="previous" class="round" aria-label="Previous photo"><i data-icon="left"></i></button>
-      <button id="next" class="round" aria-label="Next photo"><i data-icon="right"></i></button>
-      <div class="thumbs"></div>
-    </dialog>
-    <dialog id="explorer" aria-label="Explore the house in 3D"></dialog>
-    <div id="toast" role="status"></div>
-    <script type="module" src="/src/main.ts"></script>
+    <footer><div class="wrap"><span>Modeled from the listing photos. Layouts are approximate.</span><span>Houseview is an independent design concept.</span></div></footer>
   </body>
 </html>

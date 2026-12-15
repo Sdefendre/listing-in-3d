@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+    <title>__TITLE__ · Houseview</title>
+    <meta name="description" content="__DESCRIPTION__" />
+    <meta property="og:title" content="__TITLE__ · Houseview" />
+    <meta property="og:description" content="__DESCRIPTION__" />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="__SITE_ORIGIN__/__SLUG__" />
+    <meta property="og:image" content="__SITE_ORIGIN____IMAGE__" />
+    <meta property="og:image:alt" content="__ALT__" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:image" content="__SITE_ORIGIN____IMAGE__" />
+    <meta name="theme-color" content="#ffffff" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="/src/styles.css" />
+  </head>
+  <body id="overview" data-house="__SLUG__" data-assets="__ASSETS__">
+    <header>
+      <div class="wrap bar">
+        <a class="brand" href="/" aria-label="Houseview · All homes"
+          ><img width="36" height="36" src="/favicon.svg" alt="" />Houseview</a
+        >
+        <nav aria-label="House">
+          <a href="#overview" aria-current="location">Overview</a>
+          <button data-photo="__HERO__">Photos</button>
+          <a href="#amenities">Amenities</a>
+          <a href="#notes">House notes</a>
+        </nav>
+        <div class="actions">
+          <button id="share" aria-label="Share"><i data-icon="share"></i><span>Share</span></button>
+          <button id="save" aria-label="Save" aria-pressed="false">
+            <i data-icon="heart"></i><span>Save</span>
+          </button>
+        </div>
+      </div>
+    </header>
+    <main class="wrap">
+      <section class="intro" aria-labelledby="title">
+        <a class="homes-link" href="/"><i data-icon="left"></i>All homes</a><h1 id="title">__TITLE__</h1>
+        <div class="facts">
+          <span class="location"><i data-icon="palm"></i>__LOCATION__</span>
+          __FACTS__
+        </div>
+      </section>
+      <section class="gallery" aria-label="Photos and tour">
+        __GALLERY__
+        <button class="launch" data-tour>
+          <span class="launch-copy"
+            ><i data-icon="cube"></i><span>Explore the<br />house in 3D</span>
+            <span class="start">Start tour <i data-icon="arrow"></i></span>
+          </span>
+          __MODEL__
+        </button>
+      </section>
+      <section class="highlights" aria-label="Home highlights">
+        __HIGHLIGHTS__
+      </section>
+      <section class="section about">
+        <h2>About this home</h2>
+        <div>
+          <p>
+            __ABOUT__ The 3D tour was modeled from the listing photos.
+            Room sizes and connections are approximate.
+          </p>
+          <button data-tour class="text-link">
+            <i data-icon="cube"></i>Explore in 3D<i data-icon="arrow"></i>
+          </button>
+        </div>
+      </section>
+      <section class="section" id="amenities">
+        <h2>Amenities</h2>
+        <div>
+          <ul id="features"></ul>
+          <button class="outline" id="show-amenities">Show all amenities</button>
+        </div>
+      </section>
+      <section class="section" id="notes">
+        <h2>House notes</h2>
+        <ul id="rules"></ul>
+      </section>
+    </main>
+    <footer>
+      <div class="wrap">
+        <span>Houseview is an independent design concept, not affiliated with Airbnb.</span>
+        <a href="#overview">Back to top<i data-icon="up"></i></a>
+      </div>
+    </footer>
+    <dialog id="amenity-list" class="panel" aria-labelledby="amenity-title">
+      <div class="panel-title">
+        <h2 id="amenity-title">All amenities</h2>
+        <button aria-label="Close" class="round" data-close><i data-icon="close"></i></button>
+      </div>
+      <div class="groups"></div>
+    </dialog>
+    <dialog id="lightbox" aria-label="Photo gallery">
+      <div class="light-head">
+        <span id="counter"></span
+        ><button class="round" aria-label="Close photos" data-close><i data-icon="close"></i></button>
+      </div>
+      <figure>
+        <img alt="" draggable="false" />
+        <figcaption aria-live="polite"></figcaption>
+      </figure>
+      <button id="previous" class="round" aria-label="Previous photo"><i data-icon="left"></i></button>
+      <button id="next" class="round" aria-label="Next photo"><i data-icon="right"></i></button>
+      <div class="thumbs"></div>
+    </dialog>
+    <dialog id="explorer" aria-label="Explore the house in 3D"></dialog>
+    <div id="toast" role="status"></div>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

@@ -1,5 +1,10 @@
 {
   "framework": "vite",
   "buildCommand": "npm run build",
-  "outputDirectory": "dist"
+  "outputDirectory": "dist",
+  "rewrites": [
+    { "source": "/orlando", "destination": "/orlando.html" },
+    { "source": "/lakeside-villa", "destination": "/lakeside-villa.html" },
+    { "source": "/blue-pool-house", "destination": "/blue-pool-house.html" }
+  ]
 }
