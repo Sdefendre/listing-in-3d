@@ -1,65 +1,23 @@
 import { $, all, icon, swipe, wrap, type Icon } from './ui'
-import { gallery, photos, photoURL, type Photo } from './house'
+import type { House, Photo, Items } from './house'
+
+const definitions = import.meta.glob<{ default: House }>('./houses/*.ts')
+const slug = document.body.dataset.house!
+const { default: house } = await definitions[`./houses/${slug}.ts`]()
+const { photos, groups } = house
+const gallery = Object.keys(photos)
+const photoURL = (key: string) => document.body.dataset.assets + '/photos/' + key + '.webp'
+const saveKey = slug === 'orlando' ? 'saved' : 'saved:' + slug
 
 all('[data-icon]').forEach((el) => (el.outerHTML = icon(el.dataset.icon as Icon)))
 all('[data-close]').forEach((el) => (el.onclick = () => el.closest('dialog')!.close()))
-const groups = {
-  'Kitchen and dining': [
-    'Kitchen',
-    'Refrigerator',
-    'Microwave',
-    'Freezer',
-    'Dishwasher',
-    'Electric stove',
-    'Drip coffee maker',
-    'Coffee',
-    'Dishes',
-    'Wine glasses',
-  ],
-  'Work and entertainment': ['Wifi', 'Dedicated workspace', 'TV'],
-  'Comfort and laundry': [
-    'Washer',
-    'Free in unit dryer',
-    'Air conditioning',
-    'Ceiling fan',
-    'Heating',
-    'Hangers',
-    'Bed linens',
-    'Extra pillows and blankets',
-    'Iron',
-    'Clothing storage',
-  ],
-  Bathroom: ['Hair dryer', 'Shampoo', 'Shower gel', 'Hot water', 'Essentials'],
-  'Access and outdoors': [
-    'Private entrance',
-    'Free parking on premises',
-    'Backyard',
-    'Pets allowed',
-    'Luggage dropoff',
-    'Long term stays',
-  ],
-  'Home safety': ['Smoke alarm', 'Fire extinguisher', 'First aid kit'],
-}
-function list(selector: string, entries: Partial<Record<Icon, string>>) {
+function list(selector: string, entries: Items) {
   $(selector).innerHTML = Object.entries(entries)
     .map(([key, value]) => `<li>${icon(key as Icon)}${value}</li>`)
     .join('')
 }
-list('#features', {
-  kitchen: 'Kitchen',
-  wifi: 'Wifi',
-  tv: 'TV',
-  cool: 'Air conditioning',
-  laundry: 'Washer and dryer',
-  door: 'Private entrance',
-})
-list('#rules', {
-  users: '4 guests maximum',
-  quiet: 'Quiet hours from 10 pm to 8 am',
-  smoke: 'No smoking',
-  party: 'No parties',
-  paw: 'Pets welcome',
-})
+list('#features', house.features)
+list('#rules', house.rules)
 const amenityList = $<HTMLDialogElement>('#amenity-list')
 $('.groups').innerHTML = Object.entries(groups)
   .map(
@@ -88,8 +46,7 @@ function show(i: number) {
   const thumbs = $('.thumbs')
   all('button', thumbs).forEach((thumb, index) => {
     thumb.setAttribute('aria-pressed', String(index === current))
-    if (index === current)
-      thumbs.scrollLeft = thumb.offsetLeft - (thumbs.clientWidth - thumb.offsetWidth) / 2
+    if (index === current) thumbs.scrollLeft = thumb.offsetLeft - (thumbs.clientWidth - thumb.offsetWidth) / 2
   })
 }
 function openPhoto(key: Photo) {
@@ -126,7 +83,7 @@ function paintSave(saved: boolean) {
   save.setAttribute('aria-label', saved ? 'Saved' : 'Save')
 }
 try {
-  paintSave(localStorage.getItem('saved') === 'yes')
+  paintSave(localStorage.getItem(saveKey) === 'yes')
 } catch {
   /* storage is optional */
 }
@@ -134,7 +91,7 @@ save.onclick = () => {
   const saved = save.getAttribute('aria-pressed') !== 'true'
   paintSave(saved)
   try {
-    localStorage.setItem('saved', saved ? 'yes' : 'no')
+    localStorage.setItem(saveKey, saved ? 'yes' : 'no')
     toast(saved ? 'Saved on this device' : 'Removed from saved homes')
   } catch {
     toast(saved ? 'Saved for this visit' : 'Removed from saved homes')
@@ -149,14 +106,12 @@ $('#share').onclick = async () => {
       toast('Link copied')
     }
   } catch (error) {
-    if (!(error instanceof DOMException && error.name === 'AbortError'))
-      window.prompt('Copy this link', url)
+    if (!(error instanceof DOMException && error.name === 'AbortError')) window.prompt('Copy this link', url)
   }
 }
 function updateNav() {
   all('nav a').forEach((a) => {
-    if (a.getAttribute('href') === (location.hash || '#overview'))
-      a.setAttribute('aria-current', 'location')
+    if (a.getAttribute('href') === (location.hash || '#overview')) a.setAttribute('aria-current', 'location')
     else a.removeAttribute('aria-current')
   })
 }
@@ -169,12 +124,13 @@ all('[data-tour]').forEach(
     (el.onclick = async () => {
       explorer.showModal()
       if (!explorer.querySelector('canvas')) {
-        explorer.innerHTML = '<div class="loading"><span role="status">Building the house…</span><button class="outline">Back to the house</button></div>'
+        explorer.innerHTML =
+          '<div class="loading"><span role="status">Building the house…</span><button class="outline">Back to the house</button></div>'
         $('button', explorer).onclick = () => explorer.close()
       }
       try {
-        const { openTour } = await import('./tour')
-        if (explorer.open) openTour(explorer, openPhoto)
+        const [{ openTour }, { build }] = await Promise.all([import('./tour'), house.load()])
+        if (explorer.open) openTour(explorer, openPhoto, house, photoURL, build)
       } catch (error) {
         console.error(error)
         explorer.innerHTML = `<div class="loading"><h2>3D view unavailable</h2><p>This tour needs WebGL 2. Try a browser with hardware acceleration or explore the home in photos.</p><button class="outline">View photos</button><button class="outline">Back to the house</button></div>`
@@ -188,3 +144,10 @@ all('[data-tour]').forEach(
       }
     }),
 )
+
+if (
+  /^#(?:tour|3d|explore)$/.test(location.hash) ||
+  ['tour', '3d', 'explore'].some((key) => new URLSearchParams(location.search).has(key))
+) {
+  $('.launch').click()
+}

@@ -236,15 +236,15 @@
   font-size: 12px;
   color: #174940;
 }
-.plan button:nth-child(4) {
+#explorer:not(.multi) .plan button:nth-child(4) {
   align-items: end;
   padding-bottom: 12px;
 }
-.plan button:nth-child(5) {
+#explorer:not(.multi) .plan button:nth-child(5) {
   background: #c3dad3;
 }
-.plan button:nth-child(1),
-.plan button:nth-child(n + 9) {
+#explorer:not(.multi) .plan button:nth-child(1),
+#explorer:not(.multi) .plan button:nth-child(n + 9) {
   background: #f5f0dd;
 }
 .plan button:hover,
@@ -446,20 +446,38 @@
     min-height: 44px;
     font-size: 14px;
   }
-  .plan button:nth-child(1) { grid-area: front; }
-  .plan button:nth-child(2) { grid-area: living; }
-  .plan button:nth-child(3) { grid-area: kitchen; }
-  .plan button:nth-child(4) {
+  #explorer:not(.multi) .plan button:nth-child(1) {
+    grid-area: front;
+  }
+  #explorer:not(.multi) .plan button:nth-child(2) {
+    grid-area: living;
+  }
+  #explorer:not(.multi) .plan button:nth-child(3) {
+    grid-area: kitchen;
+  }
+  #explorer:not(.multi) .plan button:nth-child(4) {
     grid-area: first;
     align-items: center;
     padding-bottom: 0;
   }
-  .plan button:nth-child(5) { grid-area: desk; }
-  .plan button:nth-child(6) { grid-area: second; }
-  .plan button:nth-child(7) { grid-area: bath; }
-  .plan button:nth-child(8) { grid-area: laundry; }
-  .plan button:nth-child(9) { grid-area: yard; }
-  .plan button:nth-child(10) { grid-area: parking; }
+  #explorer:not(.multi) .plan button:nth-child(5) {
+    grid-area: desk;
+  }
+  #explorer:not(.multi) .plan button:nth-child(6) {
+    grid-area: second;
+  }
+  #explorer:not(.multi) .plan button:nth-child(7) {
+    grid-area: bath;
+  }
+  #explorer:not(.multi) .plan button:nth-child(8) {
+    grid-area: laundry;
+  }
+  #explorer:not(.multi) .plan button:nth-child(9) {
+    grid-area: yard;
+  }
+  #explorer:not(.multi) .plan button:nth-child(10) {
+    grid-area: parking;
+  }
   .tour-name div {
     display: none;
   }
@@ -814,5 +832,87 @@
 @media (min-width: 680px) and (max-height: 540px) {
   .eye-level .back {
     inset: auto auto calc(var(--edge) + 4px) 80px;
+  }
+}
+
+.levels {
+  display: none;
+}
+.multi:not(.in-room) .levels {
+  position: absolute;
+  display: flex;
+  top: 92px;
+  left: 50%;
+  translate: -50%;
+  padding: 4px;
+  white-space: nowrap;
+}
+.levels button {
+  padding: 0 16px;
+  border-radius: 24px;
+  height: 36px;
+}
+.levels [aria-pressed='true'] {
+  background: var(--green);
+  color: white;
+}
+.multi .plan {
+  display: block;
+  width: 128px;
+  height: 154px;
+}
+.multi .plan:first-of-type {
+  margin-bottom: 12px;
+}
+.multi .plan:last-of-type {
+  height: 85px;
+}
+.multi .plan button {
+  position: absolute;
+  min-width: 0;
+  min-height: 0;
+  width: var(--width);
+  height: var(--height);
+  padding: 0;
+}
+.multi .plan .outdoor:not([aria-pressed='true']):not(:hover) {
+  background: #c7e8f5;
+}
+@media (max-width: 1100px), (max-height: 690px) {
+  .multi .plan-box {
+    max-height: calc(100dvh - 152px);
+    overflow: auto;
+    align-items: start;
+  }
+  .multi .plan {
+    width: clamp(114px, 38vw, 164px);
+    height: 204px;
+  }
+  .multi .plan:last-of-type {
+    height: 114px;
+  }
+  .multi .plan-content {
+    position: sticky;
+    top: 0;
+  }
+}
+@media (max-width: 700px) and (min-height: 541px) {
+  .multi:not(.in-room) .levels {
+    top: calc(132px + env(safe-area-inset-top));
+  }
+  .multi .plan-box {
+    max-height: calc(100dvh - 208px);
+  }
+  .multi .plan-list {
+    min-width: 0;
+  }
+}
+@media (max-height: 620px) {
+  .multi:not(.in-room) .levels {
+    top: auto;
+    bottom: 12px;
+  }
+  .multi .plan-content {
+    position: static;
   }
 }

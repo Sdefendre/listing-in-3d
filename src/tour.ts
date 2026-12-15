@@ -1,19 +1,30 @@
-import { places, photos, photoURL, type Photo } from './house'
+import type { House, Photo } from './house'
+import type { ModelBuilder } from './model/scene'
 import { makeScene } from './model/scene'
 import { $, all, icon, wrap, swipe } from './ui'
 import './tour.css'
 
-function plan() {
-  // Use the model rectangles on desktop. The touch layout scales small rooms up.
+function plan({ places, floors }: House, floor: number) {
+  const [left, top, width, depth] = floors[floor].bounds
   return places
-    .map(
-      ({ name, plan: [x, z, w, d] }, i) =>
-        `<button data-stop="${i}" aria-label="${i + 1} ${name}" title="${name}" style="--left:${((x + 4.6) / 9.45) * 100}%;--top:${((z + 7.4) / 15.7) * 100}%;--width:${(w / 9.45) * 100}%;--height:${(d / 15.7) * 100}%">${i + 1}</button>`,
+    .map(({ name, plan: [x, z, w, d], floor: level = 0, outside }, i) =>
+      level !== floor
+        ? ''
+        : `<button data-stop="${i}" class="${outside ? 'outdoor' : ''}" aria-label="${i + 1} ${name}" title="${name}" style="--left:${(100 * (x - left)) / width}%;--top:${(100 * (z - top)) / depth}%;--width:${(100 * w) / width}%;--height:${(100 * d) / depth}%">${i + 1}</button>`,
     )
     .join('')
 }
 
-function buildTour(dialog: HTMLDialogElement, openPhoto: (photo: Photo) => void) {
+function buildTour(
+  dialog: HTMLDialogElement,
+  openPhoto: (photo: Photo) => void,
+  house: House,
+  photoURL: (key: string) => string,
+  build: ModelBuilder,
+) {
+  const { places, photos, floors } = house
+  let floor = 0
+  dialog.classList.toggle('multi', floors.length > 1)
   dialog.innerHTML = `
     <div class="stage"><canvas aria-label="House model. Drag to look around, pinch or scroll to zoom. Use arrow keys for rooms."></canvas></div>
     <div class="markers" role="group" aria-label="Explore a place">
@@ -21,13 +32,14 @@ function buildTour(dialog: HTMLDialogElement, openPhoto: (photo: Photo) => void)
     </div>
     <div class="tour-top">
       <div class="tour-name"><button id="leave" class="round frosted" aria-label="Close tour" title="Close tour (Esc)">${icon('close')}</button>
-        <div><h2>The Orlando House</h2><p>Approximate layout</p></div>
+        <div><h2>${$('#title').textContent}</h2><p>Approximate layout</p></div>
       </div>
       <div class="moods frosted" role="group" aria-label="Lighting">
         ${(['sun', 'sunset', 'night'] as const).map((key, i) => `<button aria-pressed="${i === 0}">${icon(key)}${['Day', 'Sunset', 'Night'][i]}</button>`).join('')}
       </div>
       <button id="guide"></button>
     </div>
+    <div class="levels frosted" role="group" aria-label="Show floor">${floors.map(({ name }) => `<button>${name}</button>`).join('')}</div>
     <button class="back frosted" hidden>${icon('left')}Overview</button>
     <aside class="detail frosted" aria-label="Room details" hidden>
       <div class="carousel">
@@ -46,7 +58,7 @@ function buildTour(dialog: HTMLDialogElement, openPhoto: (photo: Photo) => void)
     <div class="plans">
       <button class="plan-toggle frosted" aria-label="Floor plan" aria-expanded="false">${icon('plan')}<span>Floor plan</span></button>
       <div class="plan-box frosted">
-        <div class="plan-content"><span>Floor plan</span><div class="plan" role="group" aria-label="Floor plan rooms">${plan()}</div><small>Approximate layout</small></div>
+        <div class="plan-content">${floors.map(({ name }, i) => `<span>${name}</span><div class="plan" role="group" aria-label="${name} rooms">${plan(house, i)}</div>`).join('')}<small>Approximate layout</small></div>
         <div class="plan-list">${places.map(({ name }, i) => `<button data-stop="${i}"><span>${i + 1}</span>${name}</button>`).join('')}</div>
       </div>
     </div>
@@ -82,19 +94,19 @@ function buildTour(dialog: HTMLDialogElement, openPhoto: (photo: Photo) => void)
     const w = canvas.clientWidth,
       h = canvas.clientHeight
     const phone = w <= 700 && h > 540
-    const top = phone ? 132 : 84
+    const top = phone ? (floors.length > 1 ? 184 : 132) : 84
     if (w > 1100 && h > 690) occupied.push([0, h - 275, 185, h])
     // Try a short leader first. Move the label, keeping its tip on the room.
     const sizes = pins.map((button) => [button.offsetWidth, button.offsetHeight])
     for (const [i, button] of pins.entries()) {
+      if (button.hidden) continue
       const [x, y] = scene.project(places[i].pin)
       const [bw, bh] = sizes[i]
       const radius = bw / 2
       const fit = (dx: number, dy: number) => {
         const cx = x + dx,
           cy = y + dy
-        if (cx - radius < 6 || cx + radius > w - 6 || cy - bh / 2 < top || cy + bh / 2 > h - 82)
-          return false
+        if (cx - radius < 6 || cx + radius > w - 6 || cy - bh / 2 < top || cy + bh / 2 > h - 82) return false
         if (
           occupied.some(
             ([l, t, r, b]) => cx + radius > l && cx - radius < r && cy + bh / 2 > t && cy - bh / 2 < b,
@@ -126,7 +138,7 @@ function buildTour(dialog: HTMLDialogElement, openPhoto: (photo: Photo) => void)
       button.style.visibility = found ? 'visible' : 'hidden'
     }
   }
-  const scene = makeScene(canvas, positionPins, () => {
+  const scene = makeScene(canvas, house, build, positionPins, () => {
     if (playing) play(false)
   })
   function togglePlan(show: boolean) {
@@ -158,7 +170,7 @@ function buildTour(dialog: HTMLDialogElement, openPhoto: (photo: Photo) => void)
     view.innerHTML = icon(eyeLevel ? 'cube' : 'eye')
     view.title = eyeLevel ? 'Show cutaway' : 'Show eye-level view'
     view.setAttribute('aria-label', view.title)
-    scene.go(current, eyeLevel)
+    scene.go(current, eyeLevel, false, floor)
   }
   view.onclick = () => {
     play(false)
@@ -168,6 +180,9 @@ function buildTour(dialog: HTMLDialogElement, openPhoto: (photo: Photo) => void)
     if (!auto) play(false)
     togglePlan(false)
     current = i
+    if (i >= 0) floor = places[i].floor ?? 0
+    pins.forEach((pin, n) => (pin.hidden = (places[n].floor ?? 0) !== floor))
+    all('.levels button').forEach((button, n) => button.setAttribute('aria-pressed', String(n === floor)))
     const overview = i === -1
     dialog.classList.toggle('in-room', !overview)
     card.hidden = back.hidden = overview
@@ -188,13 +203,24 @@ function buildTour(dialog: HTMLDialogElement, openPhoto: (photo: Photo) => void)
       $(overview ? '#leave' : '.back').focus({ preventScroll: true })
     }
   }
+  all('.levels button').forEach(
+    (button, i) =>
+      (button.onclick = () => {
+        floor = i
+        select(-1)
+      }),
+  )
   function play(start: boolean) {
     if (!start && !playing && guide.firstChild) return
     clearTimeout(timer)
     playing = start
     guide.innerHTML = start ? `${icon('pause')}Pause tour` : `${icon('play')}Guided tour`
     if (!start) return
-    if (current < 0) select(0, true)
+    if (current < 0)
+      select(
+        places.findIndex((p) => (p.floor ?? 0) === floor),
+        true,
+      )
     timer = window.setTimeout(() => {
       if (current === places.length - 1) {
         select(-1)
@@ -268,6 +294,7 @@ function buildTour(dialog: HTMLDialogElement, openPhoto: (photo: Photo) => void)
     if (document.hidden) play(false)
   })
   return () => {
+    floor = 0
     scene.start()
     labels = true
     light(0)
@@ -276,7 +303,7 @@ function buildTour(dialog: HTMLDialogElement, openPhoto: (photo: Photo) => void)
   }
 }
 let start: (() => void) | undefined
-export function openTour(dialog: HTMLDialogElement, openPhoto: (photo: Photo) => void) {
-  start ??= buildTour(dialog, openPhoto)
+export function openTour(...args: Parameters<typeof buildTour>) {
+  start ??= buildTour(...args)
   start()
 }
