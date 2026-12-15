@@ -49,3 +49,10 @@ export const gardenView = finish('garden')
 gardenView.emissiveMap = gardenView.map
 export const pane = new T.MeshStandardMaterial({ color: '#dedfcf', emissive: '#c9e8ff' })
 export const screen = new T.MeshStandardMaterial({ color: '#161618', metalness: .26, roughness: .28 })
+
+export const stone = finish('stone', 1, 1, .38)
+stone.color.set('#b0afaf')
+export const washerFront = finish('dryer', 1, 1, .4)
+export const dryerFront = finish('washer', 1, 1, .4)
+export const mirror = new T.MeshStandardMaterial({ color: '#c7c8c1', metalness: .59, roughness: .29 })
+export const led = new T.MeshBasicMaterial({ color: '#fffceb' })

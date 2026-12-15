@@ -19,7 +19,7 @@ export class Occlusion {
   }
 
   add(geo: T.BufferGeometry, material: T.Material) {
-    if (material.transparent) return
+    if (material.transparent || material instanceof T.MeshBasicMaterial) return
     if (!this.materials.has(material)) {
       this.materials.add(material)
       material.onBeforeCompile = (shader) => {

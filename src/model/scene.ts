@@ -91,7 +91,7 @@ export function makeScene(canvas: HTMLCanvasElement, onChange: () => void, onDra
     [2.36, .965, -4.26],
     [1.58, 1.08, 2.03],
     [-3.83, 1.886, -2.1],
-    [-.29, 1.77, -2.44],
+    [-.23, 1.876, -2.31],
     [-3.44, 1.96, 5.5],
   ].map(([x, y, z]) => {
     const point = new T.PointLight(0xffad55, 0, 4.9, 1.65)

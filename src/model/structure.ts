@@ -1,6 +1,6 @@
 import type { Occlusion } from './occlusion'
 import { Kit, half, ink, lamp, white, glass, steel, walnut, oak, pool } from './kit'
-import { timber, gardenView, pane, floor, stars, rug, horses, chairPrint, landscape, mandala, seascape } from './patterns'
+import { screen, dryerFront, washerFront, stone, mirror, led, stainless, timber, gardenView, pane, floor, stars, rug, horses, chairPrint, landscape, mandala, seascape } from './patterns'
 import { dining, firstBedroom, frame, kitchen, living, secondBedroom, tvWall } from './furniture'
 
 const plaster = '#faf9f4'
@@ -71,41 +71,77 @@ function facade(k: Kit, length: number, openings: Opening[], course: Kit) {
 }
 function laundry(k: Kit) {
   const l = k.at(-.52, 0, -.78, half)
-  for (const x of [-.514, .514]) l.box(plaster, x, 1.16, .332, .087, 2.32, .783)
-  l.box(white, 0, 2.24, .327, 1, .126, .767)
-  for (const y of [.505, 1.51]) {
-    l.box('#f5f5ed', 0, y, .327, .877, .994, .721, .04)
-    l.tube(ink, 0, y - .046, .707, .33, .071, .33, 32).rotation.x = half
-    l.tube('#394454', 0, y - .047, .75, .245, .035, .245, 32).rotation.x = half
-    l.ring(steel, 0, y - .046, .755, .306, .022)
-    l.box('#45464a', .108, y + .353, .697, .294, .094, .04)
-    l.tube(steel, .342, y + .354, .71, .063, .054).rotation.x = half
+  for (const x of [-.597, .498]) l.box(plaster, x, 1.18, .336, .083, 2.36, .813)
+  l.box('#878580', -.04, 2.287, .335, 1.03, .127, .791)
+  for (const [i, face] of [washerFront, dryerFront].entries()) {
+    const stack = l.at(.018, .472 + i * .902, .324)
+    stack.box('#e5e5dd', 0, 0, 0, .796, .892, .703, .021)
+    stack.face(face, .123, 0, .355, .539, .884)
+    stack.box('#f2f2ec', -.22, .286, .363, .321, .015, .016)
+    stack.box(steel, -.19, .352, .374, .164, .018, .027)
+    stack.tube(steel, .289, .371, .37, .041, .046, .041, 32).rotation.x = half
+    const y = i === 0 ? -.064 : .023
+    stack.tube('#252526', .038, y, .369, .292, .043, .292, 48).rotation.x = half
+    stack.tube(screen, .038, y, .395, .238, .026, .238, 48).rotation.x = half
+    stack.tube(glass, .038, y, .412, .229, .014, .229, 48).rotation.x = half
+    stack.ring(ink, .038, y, .406, .264, .026)
+    stack.ring(stainless, .038, y, .389, .292, .011)
   }
-  l.tube('#674778', .185, 2.09, .313, .066, .156, .075)
-  l.tube(white, .185, 2.18, .313, .041, .05)
-  l.box(white, .49, 1.12, .79, .12, 2.24, .049)
-  for (let i = 0; i < 30; i++) l.box('#e4dccc', .49, .112 + i * .069, .832, .115, .034, .04)
+  l.tube('#775a89', .137, 1.955, .42, .066, .21, .079)
+  l.tube(white, .137, 2.079, .42, .038, .046)
+  l.box(ink, -.213, 2.226, .764, 1.47, .069, .052)
+  const door = l.at(-.605, 0, .779)
+  door.box('#e2e0d6', 0, 1.089, 0, .735, 2.178, .033)
+  for (const x of [-.34, .34]) door.box(white, x, 1.089, .029, .065, 2.178, .057)
+  for (const y of [.045, 1.09, 2.13]) door.box(white, 0, y, .029, .646, .086, .057)
+  for (let i = 0; i < 27; i++)
+    for (const y of [.109, 1.153])
+      door.box('#f8f6ed', 0, y + i * .0354, .038, .627, .032, .032).rotation.x = -.43
 }
 
 function bathroom(k: Kit) {
   k.box(white, .201, .073, -4.23, 1.56, .135, .943)
   const b = k.at(-.541, 0, -3.29, half)
+  const rear = k.at(.199, 0, -4.677)
+  const right = k.at(.943, 0, -4.194, -half)
   for (const [y, h, c] of [
-    [.334, .652, '#78787b'],
-    [.875, .426, '#e3ddd3'],
-    [1.47, .75, '#736f6d'],
-    [2.04, .39, '#ded8cd'],
-    [2.41, .34, '#6e6f6e'],
+    [.403, .806, stone],
+    [.963, .314, '#e9e4d9'],
+    [1.491, .742, stone],
+    [2.045, .366, '#e9e4d9'],
+    [2.41, .364, stone],
   ] as const) {
-    for (let i = 0; i < 4; i++) b.box(c, -1.05 + i * .69, y, 0, .68, h, .042)
+    for (const [wall, length] of [[b, 2.817], [right, 1.055], [rear, 1.486]] as const) {
+      const count = c === stone ? Math.ceil(length / .79) : Math.ceil(length / .382)
+      const rows = c === stone ? 1 : 3
+      for (let i = 0; i < count; i++) {
+        const width = length / count
+        for (let j = 0; j < rows; j++)
+          wall.box(c, (i + .5) * width - length / 2, y + ((j + .5) / rows - .5) * h,
+            0, width - .004, h / rows - .004, .038)
+      }
+    }
+  }
+  rear.box(white, -.021, 1.59, .046, .474, .986, .062)
+  rear.face(pane, -.021, 1.59, .081, .409, .932)
+  rear.box(white, -.021, 1.586, .1, .411, .023, .025)
+  rear.box(white, -.021, 1.086, .112, .51, .048, .185)
+  for (const x of [.035, .114]) {
+    rear.tube(x > .1 ? white : '#65742a', x, 1.185, .134, .029, .153)
+    rear.tube(ink, x, 1.276, .134, .016, .029)
   }
   b.shade(-.887, .382, 1.25, 1.31, .032)
   b.box('#878993', -.894, .452, .311, .88, .843, .56, .023)
-  b.box(white, -.894, .918, .32, .926, .118, .631, .022)
-  b.box('#cac5bf', -.894, .983, .357, .627, .022, .371, .011)
-  b.tube(ink, -.894, .996, .385, .034, .009)
+  b.box(white, -.894, .898, .32, .926, .063, .631, .019)
+  for (const x of [-1.27, -.518]) b.box(white, x, .952, .32, .173, .055, .631)
+  b.box(white, -.894, .952, .087, .582, .055, .167)
+  b.box(white, -.894, .952, .586, .582, .055, .099)
+  b.box('#e8e5d9', -.894, .932, .357, .589, .014, .368)
+  b.box('#aaa9af', -.894, .809, .614, .798, .121, .035)
+  b.box(ink, -.894, .819, .671, .431, .016, .021)
+  b.tube(ink, -.894, .942, .385, .034, .009)
   for (const x of [-1.09, -.699]) {
-    b.box('#adaeb3', x, .493, .61, .369, .635, .03, .01)
+    b.box('#adaeb3', x, .431, .61, .369, .598, .03, .01)
     b.box(ink, x + (-.894 - x) * .71, .617, .639, .024, .219, .026)
   }
   b.tube(white, -1.24, 1.06, .092, .043, .178)
@@ -113,16 +149,22 @@ function bathroom(k: Kit) {
   b.box(ink, -.894, 1.09, .129, .047, .22, .04)
   b.box(ink, -.894, 1.19, .209, .042, .041, .18)
   for (const x of [-1.08, -.71]) b.tube(ink, x, 1.01, .133, .037, .085)
-  b.tube('#a8bfca', -.894, 1.64, .058, .388, .061, .388, 36).rotation.x = half
-  b.ring(lamp, -.894, 1.64, .103, .354, .029)
+  b.tube(mirror, -.894, 1.64, .058, .388, .061, .388, 36).rotation.x = half
+  b.ring(led, -.894, 1.64, .103, .336, .018)
   b.shade(-.886, .38, 1.86, 1.4, .035, pool)
   b.box(white, .007, .42, .116, .446, .78, .214, .058)
-  b.ball(white, .007, .268, .425, .226, .241, .307)
-  b.tube(white, .007, .403, .424, .221, .061, .217, 24).scale.z = 1.3
-  b.tube('#bdd1d8', .007, .438, .424, .15, .01).scale.z = 1.34
-  k.box(glass, .079, 1.13, -3.72, 1.33, 2.04, .037)
+  b.tube(white, .007, .204, .513, .147, .342, .181, 32).scale.z = 1.36
+  b.ball(white, .007, .315, .545, .229, .121, .287, 3)
+  b.tube(white, .007, .641, .318, .208, .044, .208, 40).rotation.x = half
+  b.tube(white, .212, .632, .462, .068, .132).rotation.x = half
+  b.tube(white, .007, .43, .545, .221, .061, .217, 24).scale.z = 1.3
+  b.tube('#bdd1d8', .007, .468, .545, .15, .01).scale.z = 1.34
+  b.ring(white, .007, .472, .545, .188, .032).rotation.x = half
+  k.box(glass, -.138, 1.13, -3.72, .831, 1.964, .021)
+  for (const x of [-.536, .274]) k.box(stainless, x, 1.128, -3.72, .016, 1.973, .029)
+  k.box(stainless, -.13, .164, -3.72, .844, .02, .04)
   k.box(steel, .079, 2.14, -3.72, 1.37, .047, .053)
-  k.box(ink, .59, 1.17, -3.69, .034, .345, .038)
+  k.box(stainless, .22, 1.13, -3.684, .027, .397, .042)
   k.box(steel, -.354, 2.17, -4.18, .42, .029, .03)
   k.tube(steel, -.15, 2.1, -4.18, .118, .058)
 }
