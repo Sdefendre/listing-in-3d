@@ -163,6 +163,7 @@ function buildTour(
     if (!markers.hidden) positionPins()
   }
   function photo(i: number) {
+    if (current < 0) return
     const images = places[current].photos
     imageIndex = wrap(i, images.length)
     const key = images[imageIndex]
