@@ -15,7 +15,7 @@ export type Sample = (
 type Opening = [
   center: number,
   width: number,
-  kind: 'door' | 'window' | 'sliding' | 'open' | 'high' | 'picture',
+  kind: 'door' | 'window' | 'sliding' | 'open' | 'high' | 'picture' | 'view',
 ]
 
 // The same model supplies the floor cutaway and the perspective cameras.
@@ -62,7 +62,7 @@ export class Level {
       const left = center - w / 2
       panel((end + left) / 2, left - end, 0, height)
       end = left + w
-      const bottom = kind === 'high' ? 1.46 : kind === 'window' ? .62 : 0
+      const bottom = kind === 'high' ? 1.46 : kind === 'window' || kind === 'view' ? .62 : 0
       const top = kind === 'open' ? height : 2.23
       panel(center, w, 0, bottom)
       panel(center, w, top, height)
@@ -84,6 +84,7 @@ export class Level {
         for (const y of [.057, top - .058]) tall.box(white, center, y, 0, w, .058, .122)
         for (const side of [-1, 1]) tall.box(white, center + side * .033, top / 2, .063, .025, top, .029)
       }
+      if (kind === 'view') continue
       if (kind === 'picture') {
         tall.box(this.pane, center, 1.416, 0, w, 1.614, .012)
         for (let i = -3; i <= 3; i++) tall.box(white, center + (w * i) / 8, 1.414, .061, .021, 1.59, .04)

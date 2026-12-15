@@ -138,7 +138,7 @@ export default {
       'The bed faces a dresser and TV. The wide window looks onto the screened deck.',
       ['suite', 'dresser'],
       [2.5, -5, 4.5, 4.2],
-      [2.92, 1.32, -1.25, 54, 5, 64, 1.5],
+      [2.869, 1.29, -1.12, 41, 5, 74, 1.5],
     ),
     stop(
       'Suite bath',
@@ -159,7 +159,7 @@ export default {
       'A narrow tile backsplash runs behind the washer and dryer.',
       ['laundry'],
       [-1, 5, 2.5, 2.5],
-      [-.69, 1.42, 7.14, 29, 9, 65, 1.5],
+      [-.47, 1.37, 7.216, 36, 11, 65, 1.5],
     ),
     stop(
       'Games room',
@@ -191,7 +191,7 @@ export default {
       'A ladder leads up from the wider lower bunk. The TV sits above a warm wood dresser.',
       ['bunks', 'bunk-tv'],
       [-6, -3, 4, 4.5],
-      [-5.52, 1.25, .99, 22, 3, 62, 1.5],
+      [-5.41, 1.243, .478, 29, 5, 63, 1.5],
       1,
     ),
     stop(
@@ -199,7 +199,7 @@ export default {
       'A pale upholstered bed sits between two small tables below an abstract painting.',
       ['guest', 'closet'],
       [-2, -3, 4, 4.5],
-      [-1.46, 1.26, .05, 30, 7, 63, 1.5],
+      [-1.73, 1.29, .411, 47, 6, 69, 1.5],
       1,
     ),
     stop(
@@ -207,7 +207,7 @@ export default {
       'The fourth bedroom is shown as an open loft. The photos show the white cabinet closed.',
       ['loft', 'balcony'],
       [2, -3, 4, 4.5],
-      [5.56, 1.35, .95, -32, 3, 67, 1.5],
+      [5.626, 1.32, 1.026, -43, 5, 69, 1.5],
       1,
     ),
     stop(

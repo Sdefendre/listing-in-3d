@@ -131,7 +131,7 @@ export function makeScene(
     renderer.toneMappingExposure = (indoors ? [0.956, 1.02, 1.23] : [0.97, 1.01, 1.17])[index]
     sky.color.setHex(m.ambient)
     sky.groundColor.setHex(m.bounce)
-    sky.intensity = indoors ? m.fill * 0.372 : m.fill
+    sky.intensity = indoors ? m.fill * (floor ? 0.464 : 0.372) : m.fill
     world.environmentIntensity = [0.19, 0.11, 0.047][index]
     // Floor-local coordinates avoid lighting a bedroom with the fixtures downstairs.
     const apertures = floor ? model.upper?.windows : model.windows
@@ -148,7 +148,7 @@ export function makeScene(
     })
     sun.position.fromArray(m.pos)
     sun.color.setHex(m.sun)
-    sun.intensity = indoors ? m.power * 0.39 : m.power
+    sun.intensity = indoors ? m.power * (floor ? 0.18 : 0.39) : m.power
     lamp.emissiveIntensity = m.lamps
     model.light(index)
     pool.opacity = m.lamps * 0.43

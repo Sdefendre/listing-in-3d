@@ -1,3 +1,4 @@
+import { duvet, cloth } from './textiles'
 import { finish } from './surface'
 import { glass, half, ink, lamp, white } from './kit'
 import {
@@ -145,7 +146,13 @@ function upstairs(l: Level, s: Sample) {
   pillow(bedstead, 0, 1.046, .48, .46, .419, '#e4d8bb', .54)
   for (const side of [-1, 1])
     pillow(bedstead, side * .33, .781, .655, .454, .303, '#c9aa80', side * -.49)
-  chest(k.at(-2.36, 0, .216, -half), 1.245, .744, .56, 3, '#d4c3a3')
+  plant(k.at(-5.411, .578, -2.587), .319)
+  for (let i = 0; i < 21; i++)
+    l.high.tube(s('quilt'), -2.13, 2.11, -1.674 + .067 * i, .056, .334 + .027 * Math.sin(i))
+  l.high.box(white, -5.91, 1.131, .138, .054, 2.26, 1.039)
+  for (const y of [.651, 1.711]) l.high.box('#ece7dd', -5.866, y, .138, .034, .891, .891)
+  art(l.high.at(-5.89, 0, -1.181, half), s('tower'), 0, 1.721, 0, .344, .496)
+  chest(k.at(-2.36, 0, -.167, -half), 1.245, .744, .56, 3, '#d4c3a3')
   for (const x of [0, 4]) {
     const mouse = x === 4
     room(
@@ -166,18 +173,39 @@ function upstairs(l: Level, s: Sample) {
     for (const sign of [-1, 1]) {
       const b = k.at(x + sign * 1.209, 0, -2.86)
       bed(b, 1.064, mouse ? s('navy', 1.5, 2) : white, white, ink, true)
-      b.box(ink, 0, .236, 1.08, 1.106, .331, 2.098, .05)
-      b.box(mouse ? white : s('crest', 3, 1), 0, .675, 1.83, 1.144, .039, .382, .018)
-      pillow(b, 0, .779, .504, .424, .331, mouse ? ink : s('crest'), sign * .11)
+      b.box(cloth('#2b2a38'), 0, .264, 1.08, 1.135, .386, 2.123, .051)
+      b.box(white, 0, .6, .082, 1.12, .935, .151, .069)
+      duvet(
+        b,
+        1.134,
+        mouse ? s('ribbon', 4, 2, .86, 1.29) : s('shield', 4, 1.2, .91, 2.27),
+        .709,
+        2.095,
+        .421,
+        1.659,
+      )
+      pillow(b, 0, .844, .491, .414, .385, mouse ? ink : s('ink'), sign * .118)
       if (mouse) {
-        for (const dx of [-.08, .08]) b.ball('#f7cb2c', dx, .746, .913, .092, .083, .111)
-        b.ball(sign > 0 ? '#bb232b' : '#e65970', 0, .814, .727, .126, .14, .098)
+        pillow(b, -sign * .031, .774, .685, .314, .237, sign < 0 ? '#bc192d' : '#e34450', sign * .19)
+        for (const dx of [-.061, .061]) b.tube(white, dx, .809, .806, .022, .009).rotation.x = half
+        const task = k.at(x + sign * .227, .902, -2.616)
+        task.tube(white, 0, .016, 0, .077, .032)
+        task.beam('#94795b', [0, 0, 0], [sign * .11, .344, 0], .008)
+        task.tube(white, sign * .124, .349, 0, .039, .146, .074).rotation.z = sign * .869
+        const trim = s('border', 4, 1)
+        l.high.face(trim, x, 2.65, -2.91, 3.886, .166)
+        l.high.at(x + sign * 1.914, 0, -1, -half * sign).face(trim, 0, 2.649, 0, 3.886, .166)
+        for (const dx of [-.145, 0, .145]) l.high.ball(lamp, x + sign * 1.253 + dx, 1.21, -2.852, .047)
+      } else {
+        duvet(b, .927, s('crest'), .691, 1.569, .047, .753)
+        const hat = l.high.at(x + sign * 1.3, 1.75, -2.815)
+        hat.tube('#633c28', 0, .069, 0, .012, .193, .103)
+        hat.tube('#3b2921', 0, -.018, 0, .138, .023)
+        hat.box(gold, 0, .012, .093, .042, .028, .015)
       }
-      if (!mouse) b.box(s('crest'), 0, .673, 1.178, .759, .017, .737)
     }
     chest(k.at(x, 0, -2.617), 1.013, .864, .517)
     if (mouse) {
-      for (const dx of [-.23, .23]) lampStand(k.at(x + dx, .89, -2.61))
       art(l.high, s('silhouette'), x, 1.94, -2.894, .613, .917)
       art(l.high.at(5.89, 0, -1.413, -half), s('mouse'), 0, 1.718, 0, .591, .81)
       const tv = k.at(4.82, 0, .671, Math.PI)
@@ -187,6 +215,13 @@ function upstairs(l: Level, s: Sample) {
       tv.box(ink, 0, .737, .174, .464, .355, .041, .02)
     } else {
       lampStand(k.at(0, .894, -2.619))
+      const garland = l.high.at(-1.9, 2.53, -1.926, half)
+      for (let i = 0; i < 11; i++) {
+        const x = i * .146 - .73,
+          y = .513 * x * x - .195
+        garland.box(ink, x, y, 0, .149, .012, .012).rotation.z = x
+        garland.tube(i === 5 ? gold : ink, x, y - .071, 0, .063, .126, .003, 3).scale.z = .13
+      }
       art(l.high, s('castle'), 0, 1.89, -2.894, .682, 1.055)
     }
   }
@@ -269,12 +304,26 @@ export const build = twoFloors(
     const king = k.at(-4.859, 0, -4.874)
     bed(king, 1.961, s('stripes', 1, 2), '#b9b3aa', '#8494a3')
     nightstands(king, 1.33)
+    duvet(king, 2.012, s('stripes', 1, 2, .79, 1.33), .696, 2.105, .538, .614)
+    for (const side of [-1, 1])
+      pillow(king, side * .467, .862, .541, .792, .399, '#8395a5', side * .018)
+    pillow(king, 0, .811, .619, .339, .346, white)
+    king.box('#b8afa1', 0, 1.124, .079, 2.021, .694, .133, .022)
     king.face(s('carving'), 0, 1.122, .149, 1.979, .637)
     art(l.high.at(-6.89, 0, -3.497, half), s('boat'), 0, 1.657, 0, .915, .921)
     room(l, 5, -2.75, 4, 4.5, carpet, [[.2, 1.56, 'window']], -1)
     const coast = k.at(5, 0, -4.866)
     bed(coast, 1.665, s('leaves', 2, 2, .87, 1.644), white, gold)
     nightstands(coast, 1.263)
+    for (let i = -4; i <= 4; i++) coast.box(white, i * .152, 1.086, .164, .079, .448, .053, .012)
+    coast.box(white, 0, 1.329, .143, 1.847, .078, .129)
+    coast.box(white, 0, .712, 2.17, 1.788, .053, .118)
+    for (const side of [-1, 1]) {
+      pillow(coast, side * .396, .911, .513, .669, .474, s('leaves'), side * .073)
+      pillow(coast, side * .396, .846, .688, .447, .323, s('goldstripe'), side * .041)
+      coast.box(white, side * .818, .341, 2.179, .084, .688, .139)
+    }
+    art(l.high.at(3.105, 0, -4.319, half), s('heron'), 0, 1.866, 0, .469, .581, white)
     coast.box(white, 0, .333, 2.17, 1.744, .666, .104)
     art(l.high, s('gold'), 5, 1.97, -4.88, 1.516, .868, white)
     room(l, 5.5, .75, 3, 2.5, finish('#cdb99f', 'stone'))

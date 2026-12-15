@@ -1,4 +1,6 @@
 import * as T from 'three'
+import { duvet, cloth, cushion } from './textiles'
+import { reflect } from './reflections'
 import { finish } from './surface'
 import { white, ink, steel, oak, glass, lamp, half } from './kit'
 import {
@@ -9,7 +11,6 @@ import {
   chest,
   legs,
   lampStand,
-  nightstands,
   plant,
   screen,
   shower,
@@ -196,7 +197,7 @@ function meals(l: Level, s: Sample) {
 }
 function mainBedroom(l: Level, s: Sample) {
   const k = l.base
-  room(l, 4.75, -2.9, 4.5, 4.2, s('wood', 4, 5, .57), [[0, 2.836, 'window']])
+  room(l, 4.75, -2.9, 4.5, 4.2, s('wood', 4, 5, .57), [[0, 2.836, 'view']])
   const b = k.at(6.86, 0, -2.96, -half)
   bed(b, 1.887, white, '#eee4d3', s('pillow'))
   for (const side of [-1, 1]) {
@@ -205,11 +206,17 @@ function mainBedroom(l: Level, s: Sample) {
     chest(stand.at(0, .184, 0), .526, .421, .43, 2, oak, white)
     lampStand(stand.at(0, .636, 0))
   }
-  b.box(s('flowers'), 0, .018, 2.432, 2.38, .031, .684)
-  const tv = k.at(2.858, 0, -3.33, half)
+  for (const side of [-1, 1]) cushion(b, side * .456, .932, .453, .682, .526, '#bca897', side * .07)
+  cushion(b, 0, .873, .601, .436, .406, s('pillow'))
+  for (let i = 0; i < 11; i++) l.high.tube(cloth('#c8c2b7'), 3.366 + i * .043, 1.164, -4.82, .064, 2.328)
+  l.roof.tube(brass, 4.64, 2.58, -2.679, .021, .382)
+  for (let i = 0; i < 12; i++)
+    l.roof.at(4.64, 2.31, -2.679, i * .524).ball(lamp, .177, 0, 0, .037, .104, .032)
+  b.box(s('flowers'), 0, .018, 2.432, 2.38, .031, .841)
+  const tv = k.at(2.858, 0, -3.641, half - .317)
   chest(tv, 1.686, .794, .511, 3, oak, white)
   plant(tv.at(0, .834, 0), .58)
-  screen(tv.at(0, 1.685, -.18), s)
+  screen(tv.at(0, 1.685, -.041), s)
   room(l, 5, .6, 4, 2.8, finish('#dfd3bf', 'stone', .44))
   k.box(s('carpet', 3, 2), 4.5, .009, .638, 1.622, .017, .697)
   const arch = l.high.at(5.43, 1.704, -.696)
@@ -240,13 +247,24 @@ function utilities(l: Level, s: Sample) {
   plant(k.at(-2.15, .943, 6.391), .36)
   const wash = k.at(1.025, 0, 6.107, -half)
   wash.box(s('splash', 2, 2), 0, 1.416, -.334, 2.06, 1.036, .024)
+  wash.box(white, 0, 1.268, -.293, .096, .135, .039)
+  wash.beam(ink, [0, 1.3, -.261], [.073, .974, -.16], .006)
   for (const x of [-.425, .425]) {
     wash.box(white, x, .49, 0, .82, .978, .75, .052)
     wash.box('#f4f4f1', x, 1.077, -.286, .813, .246, .178, .028).rotation.x = -.286
     wash.box('#e6e5df', x, .987, .05, .669, .03, .495, .014)
     wash.box(white, x, 2.078, -.144, .808, .674, .384, .026)
-    for (let i = 0; i < 3; i++)
-      wash.tube(steel, x - .222 + i * .222, 1.108, -.18, .042, .045).rotation.x = half
+    for (let i = 0; i < 3; i++) {
+      const dx = x - .222 + i * .222
+      wash.tube(white, dx, 1.107, -.18, i === 1 ? .056 : .039, .044).rotation.x = half
+      wash.ring('#969792', dx, 1.107, -.158, i === 1 ? .057 : .04, .003)
+      wash.box('#a5a395', dx, 1.121, -.153, .006, .023, .008)
+    }
+    wash.box(white, x, .998, .319, .264, .024, .071, .009)
+    for (const dx of [-.193, .193]) {
+      wash.box(white, x + dx, 2.073, .061, .364, .639, .026, .011)
+      wash.ball(steel, x + dx * .207, 1.879, .093, .021)
+    }
   }
   art(l.high, s('sign'), .06, 1.86, 5.104, .853, .268, oak)
   l.floor(tile, -.5, 3, 4, 4, true)
@@ -288,6 +306,11 @@ function upstairs(l: Level, s: Sample) {
   const bunk = k.at(-2.913, 0, -2.67)
   bed(bunk, 1.416, s('taupe', 2, 3), steel, '#e3d4b8')
   for (const z of [.02, 2.1]) for (const x of [-.233, .74]) bunk.tube(steel, x, .907, z, .033, 1.814)
+  const upper = bunk.at(.246, 0, 0)
+  duvet(upper, 1.012, white, 1.63, 2.061, .115, .131)
+  cushion(upper, 0, 1.716, .322, .757, .216, white)
+  for (const side of [-1, 1])
+    cushion(bunk, side * .33, .82, .601, .511, .369, s('taupe', 1, 1), side * .071)
   bunk.box(white, .247, 1.504, 1.05, .993, .207, 2.093, .08)
   for (const y of [1.39, 1.666, 1.82]) {
     for (const x of [-.236, .74]) bunk.box(steel, x, y, 1.056, .055, .048, 2.156, .023)
@@ -298,13 +321,33 @@ function upstairs(l: Level, s: Sample) {
     bunk.box(steel, -.36 + i * .064, .208 + i * .291, 2.135, .411, .039, .066)
   const dresser = k.at(-5.616, 0, -.702, half)
   chest(dresser, 1.58, .82, .466, 3, oak)
-  plant(dresser.at(0, .85, 0), .45)
+  dresser.box(white, 0, .932, 0, .663, .156, .24, .012)
+  for (let i = -1; i <= 1; i++) plant(dresser.at(i * .192, .967, 0), .392)
   screen(dresser.at(0, 1.65, -.167), s)
+  const arch = l.high.at(-3.44, 2.15, -2.891)
+  arch.part(new T.CircleGeometry(.538, 36, 0, Math.PI), l.pane, 0, 0, .025)
+  arch.part(new T.TorusGeometry(.539, .026, 8, 36, Math.PI), white, 0, 0, .041)
+  arch.box(white, 0, 0, .041, 1.138, .056, .048)
   for (const x of [-5.35, -4.655]) art(l.high, s('block'), x, 1.517, -2.89, .489, .548)
-  room(l, 0, -.75, 4, 4.5, carpet, [[.44, 1.176, 'window']], 1)
+  room(l, 0, -.75, 4, 4.5, carpet, [[-1.003, .922, 'window']], 1)
   const guest = k.at(0, 0, -2.869)
   bed(guest, 1.67, s('quilt', 2, 2, .89, 1.47), '#c3a898', '#e1d4c5')
-  nightstands(guest, 1.248)
+  for (const sign of [-1, 1]) {
+    const side = guest.at(sign * 1.257, 0, .361)
+    for (const x of [-1, 1])
+      for (const z of [-1, 1])
+        side.beam(oak, [x * .225, 0, z * .183], [x * .172, .31, z * .153], .016, .027)
+    chest(side.at(0, .26, 0), .549, .303, .415, 2, white, s('drawer'))
+    lampStand(side.at(0, .588, 0))
+    cushion(guest, sign * .434, 1.009, .361, .674, .631, white, sign * .049)
+    cushion(guest, sign * .433, .883, .567, .472, .487, s('accent'), sign * .113)
+  }
+  guest.box(cloth('#b79a8b'), 0, 1.042, .054, 1.775, .727, .137, .039)
+  const glassWall = l.high.at(1.891, 0, .326, -half)
+  glassWall.box(white, 0, 1.095, 0, .732, 1.823, .036)
+  reflect(glassWall, new T.PlaneGeometry(.68, 1.772), 0, 1.095, .023, ['guest'])
+  for (const h of [1.16, 1.696])
+    art(l.high.at(1.897, 0, -.803, -half), s('flowerprint'), 0, h, 0, .413, .414, white)
   art(l.high, s('abstract'), 0, 1.84, -2.89, 1.282, .692, '#e2d9ca')
   chest(k.at(1.272, 0, 1.105, Math.PI), 1.206, .884, .476)
   screen(k.at(1.272, 1.64, 1.361, Math.PI), s, 1.048)
@@ -320,7 +363,36 @@ function upstairs(l: Level, s: Sample) {
     for (let i = 0; i < 5; i++) loft.box(white, sign * .986, .131 + i * .542, .396, .394, .052, .24)
     plant(loft.at(sign * .986, .724, .391), .399)
   }
-  sofa(k.at(2.676, 0, -1.211, half), 1.026, '#b5a08f', '#c2ae97', 1)
+  const loftWindow = l.high.at(2.118, 0, -1.623, half)
+  loftWindow.box(l.pane, 0, 1.328, 0, 1.56, 1.726, .032)
+  for (const x of [-.74, 0, .74]) loftWindow.box(white, x, 1.324, .024, .039, 1.716, .04)
+  for (const y of [.49, 2.178]) loftWindow.box(white, 0, y, .021, 1.57, .047, .044)
+  art(loftWindow, s('abstract'), 1.29, 1.627, 0, .567, .388, white)
+  const chair = k.at(2.532, 0, -.078, half + .41)
+  chair.box(cloth('#ad9e94'), 0, .433, 0, .714, .141, .626, .049)
+  chair.box(cloth('#ad9e94'), 0, .736, -.262, .698, .571, .132, .061).rotation.x = -.212
+  for (const side of [-1, 1]) {
+    chair.box(oak, side * .366, .64, 0, .051, .045, .715, .012)
+    for (const end of [-1, 1])
+      chair.beam(oak, [side * .366, 0, end * .327], [side * .366, .629, end * .237], .021, .031)
+    for (const y of [.643, .803]) chair.ball('#86746b', side * .161, y, -.186, .019)
+    loft.box(white, side * .39, 1.172, .32, .69, 2.142, .034)
+    for (const y of [.693, 1.686]) loft.box('#f2eee8', side * .39, y, .35, .554, .885, .028)
+    loft.box(brass, side * .109, 1.408, .384, .023, .223, .046)
+    for (const y of [.211, 1.31, 1.887]) plant(loft.at(side * .989, y, .401), .355)
+    for (let j = 0; j < 7; j++)
+      l.high.tube(cloth('#cac5ba'), 2.22, 1.24, -1.731 + side * .711 + j * .045, .068, 2.423)
+  }
+  art(l.high.at(2.114, 0, .621, half), s('abstract'), 0, 1.633, 0, .604, .423, white)
+  const drop = l.roof.at(4.0, 2.313, -.811)
+  drop.tube(brass, 0, .234, 0, .026, .474)
+  for (let i = 0; i < 18; i++) {
+    const bead = drop.at(0, 0, 0, i * .349)
+    bead.beam(brass, [0, .232, 0], [.234, 0, 0], .007)
+    bead.ball(lamp, .202, -.024, 0, .029, .068, .024)
+    bead.ball(lamp, .121, -.103, 0, .03, .057, .027)
+  }
+  chest(k.at(5.551, 0, .338, -half), 1.316, .657, .441, 3, oak)
   screen(k.at(5.88, 1.601, .382, -half), s)
   l.floor(carpet, 1.75, 2.75, 8.5, 2.5)
   l.wall(6, 2.75, 2.5, -half)

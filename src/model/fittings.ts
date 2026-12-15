@@ -432,5 +432,9 @@ export function screen(k: Kit, sample: Sample, w = 1.18) {
   const tv = sample('tv')
   tv.emissiveMap = tv.map
   tv.emissive.setScalar(.51)
+  k.box(ink, 0, 0, -.059, w * .34, .189, .073)
+  for (const x of [-.228, .228]) k.box(metal, x, 0, -.027, .038, .423, .057)
   art(k, tv, 0, 0, 0, w, w * .56)
+  k.face(glass, 0, 0, .021, w, w * .56)
+  k.ball('#9c4340', w * .42, -w * .28 - .009, .018, .005)
 }

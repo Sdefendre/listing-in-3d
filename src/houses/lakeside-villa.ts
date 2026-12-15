@@ -139,14 +139,14 @@ export default {
       'Look for the carved headboard and broad blue stripes in this downstairs bedroom.',
       ['king'],
       [-7, -5, 4, 4],
-      [-6.67, 1.21, -1.47, 19, 6, 79, .75],
+      [-5.917, 1.34, -1.328, 8, 7, 78, .75],
     ),
     stop(
       'Coastal queen',
       'A beach painting hangs above the white bed in the second downstairs bedroom.',
       ['coast'],
       [3, -5, 4, 4.5],
-      [6.57, 1.21, -1, -32, 6, 61, 4 / 3],
+      [6.635, 1.27, -1.721, -30, 6, 62, 4 / 3],
     ),
     stop(
       'En suite',
@@ -178,7 +178,7 @@ export default {
       'Upstairs, the bedside lamps frame a quilt printed with the Eiffel Tower.',
       ['paris'],
       [-6, -3, 4, 4],
-      [-4, 1.29, .72, 0, 7, 64, 4 / 3],
+      [-4.072, 1.35, .518, 1, 7, 66, 4 / 3],
       1,
     ),
     stop(
@@ -194,7 +194,7 @@ export default {
       'Harry Potter bedding, a castle print and a white chest between the two beds.',
       ['wizard'],
       [-2, -3, 4, 4],
-      [1.23, 1.28, -.23, -31, 9, 63, 4 / 3],
+      [1.18, 1.319, .336, -27, 8, 69, 4 / 3],
       1,
     ),
     stop(
@@ -202,7 +202,7 @@ export default {
       'Mickey and Minnie bedding under two high windows. A red TV sits across the room.',
       ['twins', 'play'],
       [2, -3, 4, 4],
-      [3.03, 1.31, .04, 31, 5, 67, 4 / 3],
+      [2.86, 1.31, .249, 31, 4, 71, 4 / 3],
       1,
     ),
     stop(

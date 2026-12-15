@@ -173,7 +173,9 @@ export function poolside(l: Level, s: Sample, lake: boolean) {
     const stucco = finish('#78b9d8', 'plaster')
     shell.box(stucco, -5.562, 1.54, -5.09, 2.876, 3.08, .064)
     shell.box(stucco, .022, 1.54, -5.091, 6.39, 3.08, .064)
-    shell.box(stucco, 5.968, 1.54, -5.09, 2.064, 3.08, .064)
+    shell.box(stucco, 6.616, 1.54, -5.09, .768, 3.08, .064)
+    shell.box(stucco, 4.736, .291, -5.09, 3.07, .581, .064)
+    for (const x of [3.32, 6.193]) shell.box(white, x, 1.419, -5.16, .108, 1.729, .082)
     shell.box(stucco, 0, 2.7, -5.091, 14, .748, .064)
     shell.box('#71afcb', 0, 3.94, -5.086, 6.37, 1.739, .073)
     shell.box(white, 0, 4.83, -5.2, 6.555, .142, .322)
@@ -181,8 +183,8 @@ export function poolside(l: Level, s: Sample, lake: boolean) {
     shell.box(white, -3.13, 1.17, -5.172, .106, 2.316, .088)
     shell.box(white, -4.132, 1.17, -5.172, .106, 2.316, .088)
     for (let i = 0; i < 6; i++) shell.box(white, -3.04, .329 + i * .35, -5.259, .89, .021, .022)
-    for (const x of [-5.88, -4.63, -1.56, .045, 1.54, 4.7]) {
-      const width = x === 4.7 ? 2.45 : 1.01
+    for (const x of [-5.88, -4.63, -1.56, .045, 1.54]) {
+      const width = 1.01
       shell.box(white, x, 1.42, -5.14, width + .13, 1.676, .05)
       shell.box('#68818c', x, 1.42, -5.18, width, 1.52, .047)
       for (let i = 0; i < 11; i++) shell.box(white, x, .738 + i * .135, -5.212, width, .027, .022)
