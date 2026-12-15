@@ -52,10 +52,13 @@ Each pair shows the listing photo on the left and the matching Day camera on the
 
 | Home | Living area | Outdoors | Bedroom |
 | --- | --- | --- | --- |
-| Lakeside Villa | [Lounge](docs/media/three-stays/lakeside-lounge-compare.webp) | [Pool and lake](docs/media/three-stays/lakeside-pool-compare.webp) | [Themed twins](docs/media/three-stays/lakeside-twins-compare.webp) |
-| Blue Pool House | [Fireplace](docs/media/three-stays/blue-fireplace-compare.webp) | [Pool and pergola](docs/media/three-stays/blue-pool-compare.webp) | [Bunks](docs/media/three-stays/blue-bunks-compare.webp) |
+| The Orlando House | [Living room](docs/media/realism-2/orlando-living-room-compare.webp) | [Patio](docs/media/realism-2/orlando-patio-compare.webp) | [First bedroom](docs/media/realism-2/orlando-bedroom-one-quilt-compare.webp) |
+| Lakeside Villa | [Lounge](docs/media/realism-2/lakeside-lounge-compare.webp) | [Pool and lake](docs/media/realism-2/lakeside-pool-compare.webp) | [Themed twins](docs/media/realism-2/lakeside-twins-compare.webp) |
+| Blue Pool House | [Fireplace](docs/media/realism-2/blue-fireplace-compare.webp) | [Pool and pergola](docs/media/realism-2/blue-pool-compare.webp) | [Bunks](docs/media/realism-2/blue-bunks-compare.webp) |
 
-[![The Lakeside Villa lounge next to its tour camera](docs/media/three-stays/lakeside-lounge-compare.webp)](docs/media/three-stays/lakeside-lounge-compare.webp)
+[![The Lakeside Villa lounge next to its tour camera](docs/media/realism-2/lakeside-lounge-compare.webp)](docs/media/realism-2/lakeside-lounge-compare.webp)
+
+The [comparison index](docs/media/realism-2/) links all 38 room pairs and the 24 desktop and phone screens from before and after the lighting and materials update. Parking is visible in Orlando’s overview and has no separate camera.
 
 The [three-home gallery](docs/media/three-stays/) includes the original live landing page, the new picker, all three cutaways and the new room cards. The [earlier Orlando gallery](docs/media/realism/) contains nine more photo comparisons. The [MP4](docs/media/tour.mp4) and [GIF](docs/media/tour.gif) show the earlier Orlando cutaway.
 
@@ -65,7 +68,9 @@ Built with Astra 6.3 in T3 Code using TypeScript and procedural three.js. Vite g
 
 Room cameras use an estimated eye position, heading, pitch and vertical field of view. Door frames, window edges, counter runs and bed corners guide the alignment. The cutaway and the room cameras share the same geometry. The viewer switches floor layers in the two larger models.
 
-Small WebP samples from the published photos supply wood grain, fabric, artwork, tiles and appliance faces. The renderer builds an indoor reflection map locally, adds daylight at windows and estimates contact shadows from a grid of occupied space. The two new houses use neutral tone mapping. Lighting, reflections, fabrics, foliage and the placement of objects seen from only one angle are illustrative.
+Small WebP samples from the published photos supply wood grain, fabric, artwork, tiles and appliance faces. The viewer generates tileable normal and roughness maps locally. Window light and warm fixtures vary by floor and time of day. A RoomEnvironment probe, filtered shadows and a grid of occupied space give the furniture and architecture depth. All three homes use ACES filmic tone mapping.
+
+The pools bend the view of a textured floor and reflect the surrounding geometry. Mirrors and pools use a second camera only in selected views. The smaller screen tier uses 256-pixel reflection targets and a 1024-pixel shadow map. Larger screens use 640 and 2048 pixels respectively. Cloud patterns, ripples and fabric folds stay still between camera moves.
 
 The photos leave gaps in the floor plans, particularly around stairways, doors and adjoining rooms. Lakeside Villa lists four baths. Three are represented in the photos and tour. Blue Pool House lists four bedrooms and five beds. The fourth sleeping space is an open loft. Its white cabinet is shown closed, as photographed.
 
