@@ -1,7 +1,7 @@
-import { stop, type House } from '../house'
+import { stop, type House } from '../house.ts'
 
 export default {
-  load: () => import('../model/lakeside'),
+  model: 'lakeside',
   floors: [
     {
       name: 'Main floor',

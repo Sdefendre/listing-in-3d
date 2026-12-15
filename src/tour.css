@@ -907,12 +907,23 @@
     min-width: 0;
   }
 }
-@media (max-height: 620px) {
+@media (max-height: 540px) {
   .multi:not(.in-room) .levels {
     top: auto;
     bottom: 12px;
   }
   .multi .plan-content {
     position: static;
+  }
+}
+@media (max-width: 700px) and (min-height: 541px) and (max-height: 700px) {
+  .multi:not(.in-room) .levels {
+    top: auto;
+    bottom: 86px;
+  }
+}
+@media (max-width: 700px) and (max-height: 540px) {
+  .multi:not(.in-room) .levels {
+    bottom: 74px;
   }
 }

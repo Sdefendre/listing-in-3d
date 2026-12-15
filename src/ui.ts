@@ -1,4 +1,7 @@
 import {
+  BedDouble,
+  Waves,
+  Gamepad2,
   ArrowUp,
   ArrowUpRight,
   Box,
@@ -40,6 +43,9 @@ import {
 } from 'lucide'
 
 const icons = {
+  waves: Waves,
+  games: Gamepad2,
+  bed: BedDouble,
   home: House,
   palm: Palmtree,
   cube: Box,

@@ -1,6 +1,11 @@
 import { $, all, icon, swipe, wrap, type Icon } from './ui'
 import type { House, Photo, Items } from './house'
 
+const models = {
+  orlando: () => import('./model/orlando'),
+  lakeside: () => import('./model/lakeside'),
+  blue: () => import('./model/blue'),
+}
 const definitions = import.meta.glob<{ default: House }>('./houses/*.ts')
 const slug = document.body.dataset.house!
 const { default: house } = await definitions[`./houses/${slug}.ts`]()
@@ -129,7 +134,7 @@ all('[data-tour]').forEach(
         $('button', explorer).onclick = () => explorer.close()
       }
       try {
-        const [{ openTour }, { build }] = await Promise.all([import('./tour'), house.load()])
+        const [{ openTour }, { build }] = await Promise.all([import('./tour'), models[house.model]()])
         if (explorer.open) openTour(explorer, openPhoto, house, photoURL, build)
       } catch (error) {
         console.error(error)

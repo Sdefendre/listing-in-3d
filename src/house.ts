@@ -1,5 +1,4 @@
 import type { Icon } from './ui'
-import type { ModelBuilder } from './model/scene'
 
 export type Photo = string
 export type Items = Partial<Record<Icon, string>>
@@ -15,7 +14,7 @@ export type House = {
   rules: Items
   places: Place[]
   floors: Floor[]
-  load: () => Promise<{ build: ModelBuilder }>
+  model: 'orlando' | 'lakeside' | 'blue'
 }
 
 export type Place = {
