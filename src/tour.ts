@@ -208,7 +208,10 @@ function buildTour(
     }
     showLabels()
     setView(Boolean(places[i]?.lens))
-    if (!auto && !(document.activeElement as HTMLElement)?.offsetWidth) {
+    // Hiding the active marker or Back button can return focus to the
+    // document body, outside the dialog's keyboard handler.
+    const active = document.activeElement as HTMLElement | null
+    if (!auto && (!active?.offsetWidth || !dialog.contains(active))) {
       $(overview ? '#leave' : '.back').focus({ preventScroll: true })
     }
   }
