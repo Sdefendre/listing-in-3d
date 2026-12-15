@@ -10,9 +10,13 @@ const paths = git('ls-files', '-z', '--cached', '--others', '--exclude-standard'
   .filter(Boolean)
 const staged = new Set(git('diff', '--cached', '--name-only', '-z').split('\0').filter(Boolean))
 const markers = [
-  ['listing link', /airbnb\.com(?:\/|\b)/i],
+  ['listing link', /airbnb(?:\.|%2e)com(?:\/|%2f|\b)/i],
+  ['personal name', new RegExp('ale' + 'na', 'i')],
+  ['community', new RegExp('hamp' + 'ton[\\W_]*lakes?', 'i')],
   ['source host', new RegExp('mus' + 'cache', 'i')],
-  ['listing identifier', /\d{17,}/],
+  // Both new identifiers have 18 digits. Reject the whole class, including
+  // grouped digits, without putting the private identifiers in the repository.
+  ['listing identifier', /\d{17,}|(?:\d[ _-]?){18}/],
   ['coordinate pair', /(?<![\d.])[+-]?\d{1,2}\.\d{3,}°?\s*[NS]?\s*(?:[,;]|\s)\s*[+-]?\d{1,3}\.\d{3,}\b/i],
   ['degrees', /\d{1,3}°\s*\d{1,2}['′]|\d+\.\d+°\s*[NSEW]\b/i],
   ['location tag', /\b(?:lat(?:itude)?|lon(?:gitude)?|lng)\b["']?\s*[:=]\s*["']?[-+]?\d/i],
