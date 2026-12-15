@@ -1,8 +1,7 @@
 import { readFileSync } from 'node:fs'
 import { defineConfig } from 'vite'
 
-// Replace this reserved placeholder with the public HTTPS origin at launch.
-const SITE_ORIGIN = 'https://listing-in-3d.example'
+const SITE_ORIGIN = 'https://listing-in-3d.vercel.app'
 
 export default defineConfig({
   appType: 'mpa',

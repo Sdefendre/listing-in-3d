@@ -1,8 +1,8 @@
 # listing-in-3d
 
-Explore a renovated Orlando home in a browser. Browse 19 photographs or open a cutaway model of The Orlando House. The guided tour starts at the front entrance, visits the backyard at stop 9 and ends at parking at stop 10. Each stop pairs a view of the model with a photograph and a practical note.
+[Explore The Orlando House in 3D](https://listing-in-3d.vercel.app/)
 
-**Live demo** · Link pending deployment.
+Explore a renovated Orlando home in a browser. Browse 19 photographs or open a cutaway model of The Orlando House. The guided tour starts at the front entrance, visits the backyard at stop 9 and ends at parking at stop 10. Each stop pairs a view of the model with a photograph and a practical note.
 
 ![A rendered cutaway of the furnished home, patio and garden](public/house.webp)
 
@@ -10,7 +10,7 @@ Houseview is an independent design concept, not affiliated with Airbnb. The layo
 
 ## Run locally
 
-Once published, clone the repository with the first two commands below. If you have a local copy, start with `npm ci`. Use Node.js 22.12 or newer and npm. The privacy check uses the ExifTool distribution installed with the development dependencies.
+Use Node.js 22.12 or newer and npm. The privacy check uses the ExifTool distribution installed with the development dependencies.
 
 ```sh
 git clone https://github.com/Sdefendre/listing-in-3d.git
@@ -66,7 +66,7 @@ The view through the living room opening connects the dining table, kitchen and 
 4. **Build the layout.** Sketch the rooms with simple rectangles first. Match connected openings from both sides before adding furniture. In the model, Y points up and the front of the home faces positive Z. Update the stops, floor plan, camera targets, house facts and notes together.
 5. **Check privacy before every commit.** Run `npm run privacy`. The [checker](scripts/privacy-check.mjs) scans tracked and unignored files for source references, long identifiers and geographic patterns. ExifTool checks the images. Inspect the images, text, filenames, social preview, staged changes and commit message yourself too. Exclude names, precise locations, travel details, booking data and review information. A recognizable photo can still lead back to its source through image search.
 6. **Test the production build.** Walk every stop and inspect the lighting, labels, keyboard flow and touch targets on desktop and phone. Capture a clean render of your own scene for the entry tile and social preview. Check the missing page and the gallery fallback.
-7. **Deploy when ready.** Run `npm run build` and publish only `dist` at the root of a static host. Configure missing paths to return `404.html` with status 404. Replace the placeholder `SITE_ORIGIN` in `vite.config.js` with the public HTTPS origin before building. Verify the social image and add the live link above.
+7. **Deploy when ready.** Set `SITE_ORIGIN` in [vite.config.js](vite.config.js) to your public HTTPS origin. Run `npm run build` and publish only `dist` at the root of a static host. Configure missing paths to return `404.html` with status 404. Verify the social image and update the live link above. This demo uses [vercel.json](vercel.json) and deploys from `main` on Vercel.
 
 ## License and photos
 
