@@ -28,7 +28,7 @@ export class Occlusion {
     map.needsUpdate = true
   }
 
-  add(geo: T.BufferGeometry, material: T.Material) {
+  add(geo: T.BufferGeometry, material: T.Material, solid = true) {
     if (material.transparent || material instanceof T.MeshBasicMaterial) return
     if (!this.materials.has(material)) {
       this.materials.add(material)
@@ -64,6 +64,9 @@ export class Occlusion {
           )
       }
     }
+    // A draped sheet fills only part of its bounds. The mattress and
+    // upholstery underneath already represent its volume for ambient light.
+    if (!solid) return
     geo.computeBoundingBox()
     const bounds = geo.boundingBox!
     const size = bounds.getSize(new T.Vector3())

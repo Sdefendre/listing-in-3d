@@ -1,3 +1,4 @@
+import { cloth, cushion, duvet, seam } from './textiles'
 import * as T from 'three'
 import { Kit, glass, half, ink, lamp, oak, steel, white, type Finish } from './kit'
 import { circles, reflect } from './reflections'
@@ -40,12 +41,15 @@ export function plant(k: Kit, s = 1) {
   }
 }
 export function lampStand(k: Kit, square = false) {
+  k.tube(brass, 0, .293, 0, .022, .084)
   k.tube(gold, 0, .021, 0, .101, .042)
   k.tube(gold, 0, .18, 0, .015, .32)
   if (square) k.box(lamp, 0, .355, 0, .34, .178, .202, .014)
   else {
     k.ball(mirror, 0, .158, 0, .085, .095, .085)
-    k.tube(lamp, 0, .367, 0, .127, .167, .145)
+    k.tube(lamp, 0, .382, 0, .135, .192, .152, 32)
+    for (const sign of [-1, 1])
+      k.ring('#d0b694', 0, .382 + sign * .095, 0, .144 - sign * .009, .004).rotation.x = half
   }
 }
 export function chest(
@@ -67,24 +71,23 @@ export function chest(
   k.shade(0, 0, w * 1.6, d * 2.4)
 }
 export function pillow(k: Kit, x: number, y: number, z: number, w: number, h: number, f: Finish, tilt = 0) {
-  const p = k.box(f, x, y, z, w, h, .187, Math.min(.092, h / 4))
-  p.rotation.set(-.24, 0, tilt)
+  cushion(k, x, y, z, w, h, f, tilt)
 }
 export function bed(k: Kit, w: number, blanket: Finish, head: Finish, accent: Finish, twin = false) {
   k.shade(0, 1, w * 1.69, 3.65)
-  k.box(head, 0, .23, 1.02, w + .055, .37, 2.08, .052)
-  k.box(head, 0, .65, .07, w + .08, 1.21, .125, .045)
-  k.box(white, 0, .473, 1.05, w, .24, 2.01, .095)
-  k.box(blanket, 0, .594, 1.29, w + .064, .147, 1.64, .073)
-  for (const side of [-1, 1]) {
-    k.box(blanket, side * (w / 2 + .012), .466, 1.312, .069, .32, 1.604, .032)
-    if (!twin) {
-      pillow(k, side * w * .237, .804, .299, w * .458, .436, white, side * .037)
-      pillow(k, side * w * .253, .774, .478, w * .397, .36, accent, side * .075)
-    }
+  k.box(head, 0, .221, 1.02, w + .055, .347, 2.08, .032)
+  if (!twin) {
+    k.box(cloth(head), 0, .627, .07, w + .08, 1.167, .128, .042)
+    for (const side of [-1, 1]) k.box(head, side * (w / 2 + .012), .697, .079, .048, 1.055, .146, .019)
+    k.box(head, 0, 1.21, .071, w + .136, .052, .165, .021)
   }
-  k.box(blanket, 0, .43, 2.087, w + .06, .4, .095, .046)
-  k.box(blanket, 0, .666, .613, w + .08, .077, .328, .038)
+  k.box(white, 0, .471, 1.05, w, .24, 2.01, .087)
+  duvet(k, w, blanket, .662, 2.04, twin ? .277 : .43)
+  if (!twin)
+    for (const side of [-1, 1]) {
+      pillow(k, side * w * .23, .887, .308, w * .463, .478, white, side * .052)
+      pillow(k, side * w * .233, .811, .478, w * .398, .413, accent, -side * .069)
+    }
   pillow(
     k,
     0,
@@ -104,6 +107,7 @@ export function nightstands(k: Kit, dx: number, body: Finish = white, square = f
   }
 }
 export function sofa(k: Kit, w: number, color: Finish, accent: Finish, seats = 3) {
+  color = cloth(color)
   legs(k, w - .27, .65, .16)
   k.box(color, 0, .252, 0, w, .29, .91, .095)
   k.box(color, 0, .613, -.36, w, .68, .22, .088)
@@ -111,7 +115,11 @@ export function sofa(k: Kit, w: number, color: Finish, accent: Finish, seats = 3
   for (let i = 0; i < seats; i++) {
     const x = (i - (seats - 1) / 2) * size
     k.box(color, x, .43, .058, size - .008, .186, .749, .089)
-    k.box(color, x, .74, -.258, size - .01, .548, .244, .108).rotation.x = -.19
+    seam(k.at(x, 0, .058), color, size - .008, .749, .485)
+    const back = k.at(x, .744, -.271)
+    back.root.rotation.x = -.19
+    back.box(color, 0, 0, 0, size - .01, .538, .226, .073)
+    for (const sign of [-1, 1]) back.box(color, sign * (size / 2 - .07), 0, .105, .01, .421, .012, .004)
   }
   for (const s of [-1, 1]) {
     k.box(color, s * (w / 2 - .1), .508, 0, .216, .414, .899, .094)

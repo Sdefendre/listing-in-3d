@@ -94,7 +94,11 @@ function laundry(k: Kit) {
     stack.tube(steel, .289, .371, .37, .041, .046, .041, 32).rotation.x = half
     const y = i === 0 ? -.064 : .023
     stack.tube('#252526', .038, y, .369, .292, .043, .292, 48).rotation.x = half
-    stack.tube(screen, .038, y, .395, .238, .026, .238, 48).rotation.x = half
+    stack.tube(stainless, .038, y, .395, .238, .026, .238, 48).rotation.x = half
+    stack.tube(screen, .038, y, .407, .204, .006, .204, 48).rotation.x = half
+    stack.ring(steel,.038,y,.413,.215,.006)
+    stack.box(ink,.297,y,.414,.036,.164,.026,.012)
+    for (let j=0;j<5;j++) stack.box(steel,.039+j*.031,.31,.369,.02,.006,.014)
     stack.tube(glass, .038, y, .412, .229, .014, .229, 48).rotation.x = half
     stack.ring(ink, .038, y, .406, .264, .026)
     stack.ring(stainless, .038, y, .389, .292, .011)

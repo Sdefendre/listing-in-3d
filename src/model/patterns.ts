@@ -19,7 +19,7 @@ function finish(name: string, u = 1, v = 1, roughness = .82, metalness = 0) {
 
 export const floor = finish('boards', 2, 2, .52)
 floor.map!.wrapS = floor.map!.wrapT = T.RepeatWrapping
-floor.color.set('#ebe9e7')
+floor.color.setScalar(1.23)
 export const medallions = finish('quilt', 1.61, 1.96)
 export const ivory = finish('ivory', 1.15, 1.13)
 export const weave = finish('weave', 2, 2)
@@ -47,6 +47,7 @@ export const appliances = {
   microwave: finish('microwave', 1, 1, .29, .24),
 }
 export const splash = finish('splash', 6, 1.35, .22)
+splash.emissive.set('#191615')
 export const marble = finish('marble', 2, 1, .36)
 export const stainless = metal
 export const gardenView = finish('garden')

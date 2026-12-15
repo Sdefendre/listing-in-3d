@@ -134,7 +134,7 @@ export class Kit {
       const geo = obj.geometry.index ? obj.geometry.toNonIndexed() : obj.geometry
       if (m === plain) geo.deleteAttribute('uv')
       geo.applyMatrix4(obj.matrixWorld)
-      occlusion?.add(geo, m)
+      occlusion?.add(geo, m, obj.geometry.name !== 'drape')
       if (!batches.has(m)) batches.set(m, [])
       batches.get(m)!.push(geo)
     })
