@@ -26,7 +26,7 @@ for (const path of git('diff', '--name-only', '-z').split('\0')) {
   if (staged.has(path)) reject('staged and working copies differ', paths.indexOf(path))
 }
 
-const images = []
+const media = []
 for (const [i, path] of paths.entries()) {
   if (!existsSync(path) || !lstatSync(path).isFile()) {
     reject('missing file or link', i)
@@ -36,19 +36,23 @@ for (const [i, path] of paths.entries()) {
   const content = path + '\n' + data.toString('utf8')
   for (const [reason, pattern] of markers) if (pattern.test(content)) reject(reason, i)
   if (
-    /\.(?:webp|png|jpe?g|gif|heic|avif|tiff?|svg|bmp|ico)$/i.test(path) ||
+    /\.(?:webp|png|jpe?g|gif|heic|avif|tiff?|svg|bmp|ico|mp4|mov)$/i.test(path) ||
     /^(?:\xff\xd8|\x89PNG|RIFF....WEBP|GIF8|II\*|MM\x00)/s.test(data.toString('latin1', 0, 12))
   ) {
-    images.push(path)
+    media.push(path)
   }
 }
-if (images.length) {
+if (media.length) {
   const tags = [
     'EXIF:all',
     'GPS:all',
     'XMP:all',
     'IPTC:all',
     'ICC_Profile:all',
+    'GPSCoordinates',
+    'Keys:all',
+    'ItemList:all',
+    'UserData:all',
     'Comment',
     'Author',
     'Description',
@@ -58,11 +62,11 @@ if (images.length) {
   const rows = JSON.parse(
     execFileSync(
       await exiftoolPath(),
-      ['-j', '-G', '-a', ...tags.map((tag) => '-' + tag), ...images.map((path) => './' + path)],
+      ['-j', '-G', '-a', ...tags.map((tag) => '-' + tag), ...media.map((path) => './' + path)],
       { encoding: 'utf8' },
     ),
   )
-  if (rows.length !== images.length) throw Error('Incomplete ExifTool scan')
+  if (rows.length !== media.length) throw Error('Incomplete ExifTool scan')
   for (const { SourceFile, ...metadata } of rows) {
     if (Object.keys(metadata).length)
       reject(Object.keys(metadata).join(', '), paths.indexOf(SourceFile.replace(/^\.\//, '')))
@@ -70,4 +74,4 @@ if (images.length) {
 }
 if (failures) process.exit(1)
 console.log(`PASS  ${paths.length} files checked for listing references and coordinates`)
-console.log(`PASS  ExifTool checked ${images.length} images. No EXIF, GPS, XMP, IPTC or ICC data found.`)
+console.log(`PASS  ExifTool checked ${media.length} media files. No EXIF, GPS, XMP, IPTC, ICC or personal video tags found.`)

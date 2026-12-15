@@ -1,10 +1,10 @@
 # listing-in-3d
 
-[Explore The Orlando House in 3D](https://listing-in-3d.vercel.app/)
+[Explore The Orlando House in 3D](https://listing-in-3d.vercel.app/) · [Watch the MP4](docs/media/tour.mp4)
 
-Explore a renovated Orlando home in a browser. Browse 19 photographs or open a cutaway model of The Orlando House. The guided tour starts at the front entrance, visits the backyard at stop 9 and ends at parking at stop 10. Each stop pairs a view of the model with a photograph and a practical note.
+See how the rooms of a renovated Orlando home fit together. Browse 19 listing photos, then open the cutaway and select a room to compare it with the original photograph. Switch to Night to see the lamps come on.
 
-![A rendered cutaway of the furnished home, patio and garden](public/house.webp)
+[![The tour opens from the gallery, flies into the living room, switches to Night and returns to the overview](docs/media/tour.gif)](https://listing-in-3d.vercel.app/)
 
 Houseview is an independent design concept, not affiliated with Airbnb. The layout is an estimate. This static site has no booking service, analytics or remote asset requests. Save remembers one preference in the current browser.
 
@@ -29,6 +29,8 @@ npm run preview
 
 ## Explore
 
+The guided tour starts at the front entrance, visits the backyard at stop 9 and ends at parking at stop 10. Each stop has a practical note and a photo.
+
 * Click a marker or a room on the floor plan. On a phone, open the floor plan to see the numbered room list.
 * Drag to orbit. Scroll, pinch or use the zoom buttons to get closer. The eye button hides the labels.
 * Choose Day, Sunset or Night. The sun, ambient light and lamps change in the model. The photos retain their original lighting.
@@ -36,6 +38,17 @@ npm run preview
 * Swipe a photo or use its arrows. Select the photo to open the full gallery. Escape closes the current dialog.
 
 The model needs WebGL 2. The gallery works without it. The tour honors reduced motion by jumping directly to the next view.
+
+## Screenshots
+
+Captured from the live site with Playwright. Select an image to see it at full size.
+
+| Desktop · 1440 × 900 | Phone · 390 × 844 |
+| --- | --- |
+| [![Listing gallery and 3D tour tile](docs/media/desktop-landing.png)](docs/media/desktop-landing.png) | [![The listing on a phone](docs/media/phone-landing.png)](docs/media/phone-landing.png) |
+| [![Daylight cutaway with ten room markers and the floor plan](docs/media/desktop-overview.png)](docs/media/desktop-overview.png) | [![Numbered touch controls on the cutaway](docs/media/phone-overview.png)](docs/media/phone-overview.png) |
+| [![Kitchen model beside the original kitchen photo](docs/media/desktop-kitchen.png)](docs/media/desktop-kitchen.png) | [![Kitchen photo and note below the model](docs/media/phone-kitchen.png)](docs/media/phone-kitchen.png) |
+| [![The house at night with the lamps on and markers hidden](docs/media/desktop-night.png)](docs/media/desktop-night.png) | [![The illuminated cutaway on a phone](docs/media/phone-night.png)](docs/media/phone-night.png) |
 
 ## How it was made
 
@@ -64,7 +77,7 @@ The view through the living room opening connects the dining table, kitchen and 
 
 3. **Prepare public images.** Crop or obscure numbers, plates, signs, neighboring buildings and personal details. Inspect reflections and window views. Export fresh WebPs without metadata and give them descriptive names. Place only these exports in `public/photos`.
 4. **Build the layout.** Sketch the rooms with simple rectangles first. Match connected openings from both sides before adding furniture. In the model, Y points up and the front of the home faces positive Z. Update the stops, floor plan, camera targets, house facts and notes together.
-5. **Check privacy before every commit.** Run `npm run privacy`. The [checker](scripts/privacy-check.mjs) scans tracked and unignored files for source references, long identifiers and geographic patterns. ExifTool checks the images. Inspect the images, text, filenames, social preview, staged changes and commit message yourself too. Exclude names, precise locations, travel details, booking data and review information. A recognizable photo can still lead back to its source through image search.
+5. **Check privacy before every commit.** Run `npm run privacy`. The [checker](scripts/privacy-check.mjs) scans tracked and unignored files for source references, long identifiers and geographic patterns. ExifTool checks the images and recordings. Inspect the images, text, filenames, social preview, staged changes and commit message yourself too. Exclude names, precise locations, travel details, booking data and review information. A recognizable photo can still lead back to its source through image search.
 6. **Test the production build.** Walk every stop and inspect the lighting, labels, keyboard flow and touch targets on desktop and phone. Capture a clean render of your own scene for the entry tile and social preview. Check the missing page and the gallery fallback.
 7. **Deploy when ready.** Set `SITE_ORIGIN` in [vite.config.js](vite.config.js) to your public HTTPS origin. Run `npm run build` and publish only `dist` at the root of a static host. Configure missing paths to return `404.html` with status 404. Verify the social image and update the live link above. This demo uses [vercel.json](vercel.json) and deploys from `main` on Vercel.
 
