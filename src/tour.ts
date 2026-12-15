@@ -15,7 +15,7 @@ function plan() {
 
 function buildTour(dialog: HTMLDialogElement, openPhoto: (photo: Photo) => void) {
   dialog.innerHTML = `
-    <canvas aria-label="House model. Drag to orbit, pinch or scroll to zoom. Use arrow keys for rooms."></canvas>
+    <div class="stage"><canvas aria-label="House model. Drag to look around, pinch or scroll to zoom. Use arrow keys for rooms."></canvas></div>
     <div class="markers" role="group" aria-label="Explore a place">
       ${places.map(({ name }, i) => `<button data-stop="${i}" title="${name}"><span>${i + 1}</span> <strong>${name}</strong><i></i></button>`).join('')}
     </div>
@@ -53,6 +53,7 @@ function buildTour(dialog: HTMLDialogElement, openPhoto: (photo: Photo) => void)
     <div class="hints frosted"><span>Drag to orbit</span><span class="desktop">Scroll to zoom</span><span class="touch">Pinch to zoom</span><span class="desktop">← → Browse rooms</span></div>
     <div class="tools frosted">
       <button class="round" id="visibility" aria-label="Hide markers"></button>
+      <button class="round" id="view" hidden></button>
       <button class="round" id="restore" aria-label="Reset view" title="Reset view">${icon('reset')}</button>
       <button class="round" id="in" aria-label="Zoom in" title="Zoom in">${icon('plus')}</button>
       <button class="round" id="out" aria-label="Zoom out" title="Zoom out">${icon('minus')}</button>
@@ -66,6 +67,7 @@ function buildTour(dialog: HTMLDialogElement, openPhoto: (photo: Photo) => void)
   const planPanel = $('.plans')
   const guide = $('#guide')
   const back = $('.back')
+  const view = $('#view')
   const markerToggle = $('#visibility')
   let current = -1,
     imageIndex = 0,
@@ -150,6 +152,18 @@ function buildTour(dialog: HTMLDialogElement, openPhoto: (photo: Photo) => void)
     $('.carousel').classList.toggle('single', images.length === 1)
     $('.photo-count').textContent = `${imageIndex + 1} / ${images.length}`
   }
+  function setView(eyeLevel: boolean) {
+    dialog.classList.toggle('eye-level', eyeLevel)
+    view.hidden = !places[current]?.lens
+    view.innerHTML = icon(eyeLevel ? 'cube' : 'eye')
+    view.title = eyeLevel ? 'Show cutaway' : 'Show eye-level view'
+    view.setAttribute('aria-label', view.title)
+    scene.go(current, eyeLevel)
+  }
+  view.onclick = () => {
+    play(false)
+    setView(!dialog.classList.contains('eye-level'))
+  }
   function select(i: number, auto = false) {
     if (!auto) play(false)
     togglePlan(false)
@@ -169,7 +183,7 @@ function buildTour(dialog: HTMLDialogElement, openPhoto: (photo: Photo) => void)
       photo(0)
     }
     showLabels()
-    scene.go(i)
+    setView(Boolean(places[i]?.lens))
     if (!auto && !(document.activeElement as HTMLElement)?.offsetWidth) {
       $(overview ? '#leave' : '.back').focus({ preventScroll: true })
     }
@@ -209,7 +223,7 @@ function buildTour(dialog: HTMLDialogElement, openPhoto: (photo: Photo) => void)
     labels = !labels
     showLabels()
   }
-  $('#restore').onclick = () => scene.go(current)
+  $('#restore').onclick = () => setView(dialog.classList.contains('eye-level'))
   $('#in').onclick = () => scene.zoom(1.24)
   $('#out').onclick = () => scene.zoom(1 / 1.24)
   $('#leave').onclick = () => dialog.close()

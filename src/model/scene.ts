@@ -1,4 +1,8 @@
 import * as T from 'three'
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js'
+import { Occlusion } from './occlusion'
+import { ceilingFixtures } from './furniture'
+import { plaster, pane, gardenView, finishes } from './patterns'
 import { garden } from './garden'
 import { structure } from './structure'
 import { Kit, lamp, pool } from './kit'
@@ -8,8 +12,8 @@ import { reduced } from '../ui'
 const moods = [
   {
     sky: 0xe7f0ed,
-    ambient: 0xf1f6ff,
-    bounce: 0xe6d6c6,
+    ambient: 0xf7faff,
+    bounce: 0xeeeae3,
     fill: 1.87,
     sun: 0xfff1dc,
     power: 1.89,
@@ -39,7 +43,7 @@ const moods = [
 ]
 const rad = Math.PI / 180
 const clamp = T.MathUtils.clamp
-const overview = { x: 0, z: 0.35, yaw: -29, tilt: 54, span: 21.6, zoom: 1, roof: 0, detail: 0 }
+const overview = { x: 0, z: 0.35, yaw: -29, tilt: 54, span: 21.6, zoom: 1, detail: 0 }
 type Pose = typeof overview
 type Pointer = { x: number; y: number }
 
@@ -48,12 +52,27 @@ export function makeScene(canvas: HTMLCanvasElement, onChange: () => void, onDra
   renderer.shadowMap.enabled = true
   renderer.shadowMap.type = T.PCFShadowMap
   renderer.shadowMap.autoUpdate = false
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.75))
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio, innerWidth <= 700 ? 1.6 : 1.75))
+  const lensCamera = new T.PerspectiveCamera(60, 1, 0.025, 45)
+  const stage = canvas.parentElement!
+  let lens: (typeof places)[number]['lens']
+  let pan = 0, pitch = 0, magnification = 1, arrival = 0, mood = 0
   const camera = new T.OrthographicCamera(-1, 1, 1, -1, 0.1, 140)
   const world = new T.Scene()
-  const house = structure(),
+  const environment = new RoomEnvironment()
+  const generator = new T.PMREMGenerator(renderer)
+  world.environment = generator.fromScene(environment, .04, .1, 30, { size: 64 }).texture
+  environment.dispose()
+  generator.dispose()
+  const occlusion = new Occlusion()
+  const house = structure(occlusion),
     yard = garden()
   world.add(...Object.values(house), ...Object.values(yard))
+  const interior = new Kit()
+  interior.box(plaster, .125, 2.64, 0, 9.57, .105, 9.75)
+  ceilingFixtures(interior)
+  const ceiling = interior.bake(occlusion)
+  world.add(ceiling)
   const shadow = new Kit()
   shadow.shade(0.19, 0.87, 25, 26, -1.01)
   world.add(shadow.bake())
@@ -67,19 +86,29 @@ export function makeScene(canvas: HTMLCanvasElement, onChange: () => void, onDra
   sun.shadow.bias = -0.0003
   sun.shadow.radius = 3
   const lamps = [
-    [-2.62, 1.3, 4],
+    [1.53, 1.08, 4.19],
     [0.37, 1.37, 4],
-    [2.25, 1.48, -4.2],
-    [1.58, 1.37, 2.58],
-    [-2.57, 2.17, -2.36],
-    [0.2, 1.84, -2.974],
+    [2.36, .965, -4.26],
+    [1.58, 1.08, 2.03],
+    [-3.83, 1.886, -2.1],
+    [-.23, 1.876, -2.31],
     [-3.44, 1.96, 5.5],
   ].map(([x, y, z]) => {
     const point = new T.PointLight(0xffad55, 0, 4.9, 1.65)
     point.position.set(x, y, z)
     return point
   })
-  world.add(sky, sun, ...lamps)
+  // Diffuse bounce at the blinds and rear glazing.
+  const windows = [
+    [-4.67, 1.57, 2.85], [-4.67, 1.59, -2.39], [-2.04, 1.55, -4.85],
+    [1.79, 1.63, -4.89], [4.98, 1.6, -3.18], [2.94, 1.58, 4.9],
+    [.18, 1.77, -4.88],
+  ].map(([x, y, z]) => {
+    const light = new T.PointLight(0xf3fbff, 0, 4.7, 1.45)
+    light.position.set(x, y, z)
+    return light
+  })
+  world.add(sky, sun, ...lamps, ...windows)
 
   let dirty = true,
     active = false,
@@ -94,36 +123,54 @@ export function makeScene(canvas: HTMLCanvasElement, onChange: () => void, onDra
     if (shadows) renderer.shadowMap.needsUpdate = true
     if (active && !frame) frame = requestAnimationFrame(draw)
   }
+  finishes.onLoad = () => redraw()
   function light(index: number) {
+    mood = index
     const m = moods[index]
-    canvas.style.backgroundColor = '#' + m.sky.toString(16)
+    const indoors = lens && !places[selected].outside && places[selected].name !== 'Backyard'
+    canvas.style.backgroundColor = stage.parentElement!.style.backgroundColor = '#' + m.sky.toString(16)
     sky.color.setHex(m.ambient)
     sky.groundColor.setHex(m.bounce)
-    sky.intensity = m.fill
+    sky.intensity = indoors ? m.fill * .74 : m.fill
+    world.environmentIntensity = [.21, .14, .035][index]
+    windows.forEach((p) => {
+      p.color.setHex(index === 1 ? 0xffc894 : 0xe5f2ff)
+      p.intensity = indoors ? [1.32, .87, .04][index] : 0
+    })
     sun.position.fromArray(m.pos)
     sun.color.setHex(m.sun)
-    sun.intensity = m.power
+    sun.intensity = indoors ? m.power * .47 : m.power
     lamp.emissiveIntensity = m.lamps
+    pane.emissiveIntensity = [1.26, .55, .025][index]
+    gardenView.emissive.setScalar([.85, .4, .008][index])
     pool.opacity = m.lamps * 0.43
-    lamps.forEach((p) => (p.intensity = m.lamps * 2.38))
+    lamps.forEach((p, i) => {
+      p.intensity = indoors && !index ? [.07, 1.5, .08, .12, 1.08, .85, .04][i] : m.lamps * 2.38
+    })
     redraw(true)
   }
   function visibility() {
-    const outside = pose.roof > 0.01
+    ceiling.visible = !!lens
+    if (lens) {
+      for (const group of Object.values(house)) group.visible = true
+      house.roof.visible = Boolean(places[selected].outside || places[selected].name === 'Backyard')
+      yard.foliage.visible = yard.drive.visible = false
+      return
+    }
     const horizontal = Math.sin(pose.yaw * rad),
       vertical = Math.cos(pose.yaw * rad)
     const room = places[selected]?.name
     const interior = selected >= 0 && !places[selected].outside
     const masks = new Map<T.Object3D, boolean>([
-      [house.roof, outside],
-      [house.north, outside || vertical > -0.08 || room === 'Backyard'],
-      [house.south, outside || vertical < 0.08],
-      [house.west, outside || horizontal > -0.08],
-      [house.east, outside || horizontal < 0.08],
-      [house.divider, outside || (interior && (pose.x > 1 ? horizontal > 0 : horizontal < 0))],
-      [house.closet, outside || (interior && (pose.z > 0 ? vertical > 0 : vertical < 0))],
-      [house.tv, outside || (room !== 'Laundry' && (pose.z > 0.6 ? vertical > 0 : !interior || vertical < 0))],
-      [house.hall, outside || !interior || (pose.x < -0.65 ? horizontal < 0 : horizontal > 0)],
+      [house.roof, false],
+      [house.north, vertical > -0.08 || room === 'Backyard'],
+      [house.south, vertical < 0.08],
+      [house.west, horizontal > -0.08],
+      [house.east, horizontal < 0.08],
+      [house.divider, interior && (pose.x > 1 ? horizontal > 0 : horizontal < 0)],
+      [house.closet, interior && (pose.z > 0 ? vertical > 0 : vertical < 0)],
+      [house.tv, room !== 'Laundry' && (pose.z > 0.6 ? vertical > 0 : !interior || vertical < 0)],
+      [house.hall, !interior || (pose.x < -0.65 ? horizontal < 0 : horizontal > 0)],
       [house.laundry, !interior || room === 'Laundry' || (room !== 'Bathroom' && pose.x > 0 && horizontal > 0)],
       [house.bath, room !== 'Laundry' && (!interior || pose.x < 1 || horizontal > 0)],
       [house.cooking, !interior || pose.x < -0.65 || horizontal > 0],
@@ -134,9 +181,6 @@ export function makeScene(canvas: HTMLCanvasElement, onChange: () => void, onDra
       if (group.visible !== visible) renderer.shadowMap.needsUpdate = true
       group.visible = visible
     }
-    const lift = (1 - pose.roof) * 9
-    if (outside && house.roof.position.y !== lift) renderer.shadowMap.needsUpdate = true
-    house.roof.position.y = lift
   }
 
   function align() {
@@ -176,22 +220,41 @@ export function makeScene(canvas: HTMLCanvasElement, onChange: () => void, onDra
     }
     if (dirty) {
       visibility()
-      align()
-      renderer.render(world, camera)
+      if (lens) {
+        const [x, y, z, heading, down, fov, aspect] = lens
+        const progress = arrival ? clamp((t - arrival) / 520, 0, 1) : 1
+        lensCamera.position.set(x, y, z)
+        lensCamera.rotation.set(-(down + pitch) * rad, -(heading + pan) * rad, 0, 'YXZ')
+        lensCamera.aspect = aspect
+        lensCamera.fov = fov
+        lensCamera.zoom = magnification * (1 - .09 * (1 - progress) ** 3)
+        lensCamera.updateProjectionMatrix()
+        renderer.render(world, lensCamera)
+        if (progress === 1) arrival = 0
+      } else {
+        align()
+        renderer.render(world, camera)
+      }
       onChange()
       dirty = false
     }
-    if (flight) redraw()
+    if (flight || arrival) redraw()
   }
-  function go(index: number, instant = false) {
+  function go(index: number, eyeLevel = false, instant = false) {
     selected = index
+    lens = eyeLevel ? places[index]?.lens : undefined
+    pan = pitch = 0
+    magnification = 1
+    arrival = lens && !reduced.matches ? performance.now() : 0
+    resize()
+    light(mood)
     const dest = { ...overview }
     if (index >= 0) {
       const [x, z, yaw, tilt, span] = places[index].view
-      Object.assign(dest, { x, z, yaw, tilt, span, detail: 1, roof: places[index].outside ? 1 : 0 })
+      Object.assign(dest, { x, z, yaw, tilt, span, detail: 1 })
     }
     dest.yaw = pose.yaw + T.MathUtils.euclideanModulo(dest.yaw - pose.yaw + 180, 360) - 180
-    if (instant || reduced.matches) {
+    if (lens || instant || reduced.matches) {
       pose = dest
       flight = undefined
     } else {
@@ -201,15 +264,21 @@ export function makeScene(canvas: HTMLCanvasElement, onChange: () => void, onDra
     redraw(true)
   }
   function resize() {
-    width = canvas.clientWidth
-    height = canvas.clientHeight
+    width = stage.clientWidth
+    height = stage.clientHeight
     if (!width || !height) return
+    if (lens) {
+      width = Math.round(Math.min(width, height * lens[6]))
+      height = Math.round(width / lens[6])
+    }
+    canvas.style.width = width + 'px'
+    canvas.style.height = height + 'px'
     renderer.setSize(width, height, false)
     redraw()
   }
   new ResizeObserver(() => {
     if (active) resize()
-  }).observe(canvas)
+  }).observe(stage)
   const scratch = new T.Vector3()
   function project([x, z]: number[]) {
     scratch.set(x, 0.82, z).project(camera)
@@ -222,11 +291,16 @@ export function makeScene(canvas: HTMLCanvasElement, onChange: () => void, onDra
       pose = { ...flight.to }
       flight = undefined
     }
+    arrival = 0
     onDrag()
     redraw()
   }
   function zoom(factor: number) {
     change()
+    if (lens) {
+      magnification = clamp(magnification * factor, .83, 2.8)
+      return
+    }
     pose.zoom = clamp(pose.zoom * factor, 0.68, selected < 0 ? 4 : 2.2)
   }
   canvas.onwheel = (e) => {
@@ -244,8 +318,14 @@ export function makeScene(canvas: HTMLCanvasElement, onChange: () => void, onDra
     const next = { x: e.clientX, y: e.clientY }
     if (pointers.size === 1) {
       change()
-      pose.yaw -= (next.x - prev.x) * 0.34
-      pose.tilt = clamp(pose.tilt + (next.y - prev.y) * 0.24, 18, 87)
+      if (lens) {
+        pan += (prev.x - next.x) * .24 / magnification
+        if (places[selected].outside) pan = clamp(pan, -8, 8)
+        pitch = clamp(pitch + (prev.y - next.y) * .21 / magnification, -80 - lens[4], 80 - lens[4])
+      } else {
+        pose.yaw -= (next.x - prev.x) * 0.34
+        pose.tilt = clamp(pose.tilt + (next.y - prev.y) * 0.24, 18, 87)
+      }
     } else if (pointers.size === 2) {
       const other = Array.from(pointers.values()).find((p) => p !== prev)!
       const dist = (p: Pointer) => Math.max(4, Math.hypot(other.x - p.x, other.y - p.y))
@@ -266,9 +346,8 @@ export function makeScene(canvas: HTMLCanvasElement, onChange: () => void, onDra
     zoom,
     start() {
       active = true
-      resize()
-      light(0)
-      go(-1, true)
+      mood = 0
+      go(-1, false, true)
     },
     stop() {
       active = false
