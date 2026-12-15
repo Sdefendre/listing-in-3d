@@ -65,7 +65,7 @@ pool.map = texture((c) => {
 // retaining separate batches only for surfaces that can be cut away together.
 export class Kit {
   root = new T.Group()
-  private part(geo: T.BufferGeometry, finish: Finish, x: number, y: number, z: number) {
+  part(geo: T.BufferGeometry, finish: Finish, x: number, y: number, z: number) {
     const mesh = new T.Mesh(geo, typeof finish === 'string' ? plain : finish)
     mesh.position.set(x, y, z)
     if (typeof finish === 'string') {

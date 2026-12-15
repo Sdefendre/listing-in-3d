@@ -32,3 +32,28 @@ export type Place = {
   floor?: number
   outside?: boolean
 }
+
+// Center the orbit and the marker on the room's plan rectangle by default.
+export function stop(
+  name: string,
+  note: string,
+  photos: string[],
+  plan: Place['plan'],
+  lens: Place['lens'],
+  floor = 0,
+  outside = false,
+): Place {
+  const [x, z, w, d] = plan
+  const pin: Place['pin'] = [x + w / 2, z + d / 2]
+  return {
+    name,
+    note,
+    photos,
+    plan,
+    pin,
+    lens,
+    floor,
+    outside,
+    view: [...pin, -26, 53, Math.max(w, d) * 1.52],
+  }
+}
