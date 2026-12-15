@@ -1,9 +1,9 @@
-import { Kit, half, ink, lamp, oak, pool, steel, walnut, white } from './kit'
-import { landscape, medallions, print } from './patterns'
+import { Kit, type Finish, half, ink, lamp, oak, pool, steel, walnut, white } from './kit'
+import { cushion, darkWood, ivory, medallions, print, timber, weave, wood } from './patterns'
 
-export function frame(k: Kit, x: number, y: number, z: number, w: number, h: number, scenic = false) {
+export function frame(k: Kit, x: number, y: number, z: number, w: number, h: number, art: Finish = print) {
   k.box(walnut, x, y, z, w, h, .055)
-  k.box(scenic ? landscape : print, x, y, z + .033, w - .055, h - .055, .015)
+  k.face(art, x, y, z + .029, w - .032, h - .032)
 }
 
 function legs(k: Kit, w: number, h: number, d: number, r = .024, color = ink) {
@@ -38,8 +38,8 @@ export function living(k: Kit) {
   }
   for (const side of [-1, 1]) {
     s.box('#25817e', side * 1.12, .52, 0, .238, .51, .91, .1)
-    const cushion = s.box(
-      side === 1 ? '#8ac4b4' : '#f7e8c8',
+    const pillow = s.box(
+      side === 1 ? cushion : weave,
       side * .73,
       .817,
       .02,
@@ -48,7 +48,7 @@ export function living(k: Kit) {
       .2,
       .095,
     )
-    cushion.rotation.set(-.25, side * -.35, side * .23)
+    pillow.rotation.set(-.25, side * -.35, side * .23)
     lampTable(s.at(side * 1.58, 0, 0))
   }
   const table = k.at(-1.14, 0, 2.66)
@@ -57,14 +57,14 @@ export function living(k: Kit) {
     for (const y of [.045, .33]) table.box(ink, side * .638, y, 0, .048, .05, .78)
     for (const z of [-.36, .36]) table.box(ink, side * .638, .18, z, .048, .3, .048)
   }
-  table.box(walnut, 0, .422, 0, 1.4, .227, .82, .025)
+  table.box(darkWood, 0, .422, 0, 1.4, .227, .82, .025)
   for (let i = -2; i <= 2; i++)
-    table.box(i % 2 ? '#975639' : '#8b4b30', 0, .546, i * .163, 1.39, .025, .158, .01)
+    table.box(darkWood, 0, .546, i * .163, 1.39, .025, .158, .01)
   table.box(ink, .44, .575, -.18, .075, .04, .19, .016).rotation.y = .26
   const console = k.at(-4.29, 0, 2.57, half)
   console.shade(0, 0, 2.44, .82)
   legs(console, 1.72, .76, .31)
-  console.box(oak, 0, .75, 0, 1.96, .13, .43, .02)
+  console.box(wood, 0, .75, 0, 1.96, .13, .43, .02)
   console.tube('#ebceab', .36, .887, 0, .17, .14, .08)
   for (let j = 0; j < 6; j++)
     console.ball(
@@ -78,8 +78,7 @@ export function living(k: Kit) {
   console.tube(walnut, 0, .51, .39, .2, .066)
 }
 export function tvWall(k: Kit) {
-  for (let i = 0; i < 10; i++)
-    k.box(i % 3 === 0 ? '#a0856c' : '#ac9077', -1, .36 + i * .23, .745, 2.16, .228, .035)
+  k.box(timber, -1, 1.295, .745, 2.16, 2.59, .035)
   k.box(ink, -1, 1.48, .85, 1.74, 1.01, .127, .037)
   k.box('#17202c', -1, 1.48, .922, 1.68, .944, .015)
   k.box('#141416', -1, .903, .872, 1.1, .069, .088, .024)
@@ -193,12 +192,11 @@ function bed(k: Kit, gold: boolean) {
   k.box(gold ? '#716b60' : '#ded8c9', 0, .59, .071, 1.65, 1.13, .127, .044)
   k.box('#ad9b84', 0, .236, 1.15, 1.55, .386, 2.17, .048)
   k.box(white, 0, .524, 1.15, 1.62, .27, 2.17, .11)
-  const fabric = gold ? medallions : '#f8e6c6'
+  const fabric = gold ? medallions : ivory
   k.box(fabric, 0, .56, 1.45, 1.73, .316, 1.74, .109)
   k.box(fabric, 0, .723, .69, 1.73, .117, .257, .05)
-  if (!gold) for (let i = -5; i <= 5; i++) k.box('#efdcbd', i * .142, .72, 1.53, .011, .005, 1.35)
   for (const side of [-1, 1]) {
-    k.box(white, side * .383, .8, .383, .741, .438, .334, .126).rotation.x = -.376
+    k.box(weave, side * .383, .8, .383, .741, .438, .334, .126).rotation.x = -.376
     if (!gold || side > 0) lampTable(k.at(side * 1.13, 0, .35), !gold)
   }
 }

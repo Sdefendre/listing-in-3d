@@ -103,6 +103,9 @@ export class Kit {
     mesh.quaternion.setFromUnitVectors(new T.Vector3(0, 1, 0), to.sub(from).normalize())
     return mesh
   }
+  face(f: Finish, x: number, y: number, z: number, width: number, height: number) {
+    return this.part(new T.PlaneGeometry(width, height), f, x, y, z)
+  }
   shade(x: number, z: number, w: number, d = w, y = 0.015, f: Finish = contact) {
     const mesh = this.part(new T.PlaneGeometry(w, d), f, x, y, z)
     mesh.rotation.x = -half

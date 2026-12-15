@@ -1,4 +1,5 @@
 import * as T from 'three'
+import { finishes } from './patterns'
 import { garden } from './garden'
 import { structure } from './structure'
 import { Kit, lamp, pool } from './kit'
@@ -94,6 +95,7 @@ export function makeScene(canvas: HTMLCanvasElement, onChange: () => void, onDra
     if (shadows) renderer.shadowMap.needsUpdate = true
     if (active && !frame) frame = requestAnimationFrame(draw)
   }
+  finishes.onLoad = () => redraw()
   function light(index: number) {
     const m = moods[index]
     canvas.style.backgroundColor = '#' + m.sky.toString(16)

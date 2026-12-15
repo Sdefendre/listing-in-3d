@@ -1,5 +1,5 @@
 import { Kit, half, ink, lamp, white, glass, steel, walnut, oak, pool } from './kit'
-import { floor, stars, rug, horses } from './patterns'
+import { floor, stars, rug, horses, chairPrint, landscape, mandala, seascape } from './patterns'
 import { dining, firstBedroom, frame, kitchen, living, secondBedroom, tvWall } from './furniture'
 
 const plaster = '#fff5df'
@@ -200,8 +200,8 @@ export function structure() {
   north.box(lamp, -3.035, 1.74, -4.986, .194, .04, .119)
   for (const x of [-2.502, -1.61]) north.box(ink, x, 1.1, -4.887, .066, 2.228, .04)
   for (const y of [.262, 2.047]) north.box(ink, -2.06, y, -4.887, .874, .115, .041)
-  frame(north, -3.5, 1.56, -4.68, 1.12, 1.13)
-  frame(north, 3.42, 1.61, -4.68, .691, .836)
+  frame(north, -3.5, 1.56, -4.68, 1.12, 1.13, mandala)
+  frame(north, 3.42, 1.61, -4.68, .52, .694, chairPrint)
   exterior(south, .125, 4.8, Math.PI, 9.45, [
     [-2.84, 1.26],
     [2.98, .482],
@@ -209,7 +209,7 @@ export function structure() {
   ])
   frame(south.at(-1.14, 1.73, 4.68, Math.PI), 0, 0, 0, 1.23, 1.08)
   exterior(east, 4.85, 0, -half, 9.6, [[-3.18, 1.35]])
-  frame(east.at(4.72, 1.48, -1.42, -half), 0, 0, 0, 1.02, .873, true)
+  frame(east.at(4.72, 1.48, -1.42, -half), 0, 0, 0, 1.02, .873, landscape)
   exterior(west, -4.6, 0, half, 9.6, [
     [-2.58, 2.03],
     [2.31, 1.28],
@@ -226,6 +226,7 @@ export function structure() {
   tvWall(tv)
   wall(divider.at(1.05, 0, 0, half), -4.8, -.63)
   wall(divider.at(1.05, 0, 0, half), 1.66, 4.8)
+  frame(divider.at(1.17, 1.47, -4.13, half), 0, 0, 0, .62, .41, seascape)
   const picture = divider.at(1.17, 1.61, 2.68, half)
   picture.box(ink, 0, 0, 0, 1.22, .794, .042)
   picture.box(horses, 0, 0, .026, 1.164, .746, .016)
