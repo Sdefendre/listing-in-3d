@@ -1,0 +1,758 @@
+#explorer {
+  --edge: 24px;
+  --float: 0 4px 20px #142b2520, 0 1px 3px #132a2421;
+}
+#explorer [hidden] {
+  display: none;
+}
+#explorer canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+  cursor: grab;
+}
+#explorer canvas:active {
+  cursor: grabbing;
+}
+.frosted {
+  background: #ffffffdf;
+  box-shadow: var(--float);
+  border: 1px solid #ffffff9c;
+  backdrop-filter: blur(20px) saturate(1.3);
+  border-radius: 24px;
+}
+.tour-top,
+.tour-name,
+.moods,
+.step,
+.hints,
+.tools,
+.plan-box {
+  display: flex;
+  align-items: center;
+}
+.tour-top {
+  position: absolute;
+  inset: var(--edge) var(--edge) auto;
+  justify-content: space-between;
+  pointer-events: none;
+}
+.tour-top > * {
+  pointer-events: auto;
+}
+.tour-name {
+  gap: 16px;
+}
+.in-room .tour-name div {
+  display: none;
+}
+.in-room .back {
+  top: var(--edge);
+  left: 84px;
+}
+.tour-name h2 {
+  font-size: 20px;
+}
+.tour-name p {
+  font-size: 12px;
+}
+.night .tour-name,
+.night .tour-name p {
+  color: white;
+}
+#leave {
+  color: #152923;
+}
+.moods,
+.hints {
+  position: absolute;
+  left: 50%;
+  translate: -50% 0;
+  padding: 4px;
+}
+.moods button {
+  padding: 0 16px;
+  height: 38px;
+  border-radius: 24px;
+  font-size: 14px;
+}
+.moods svg,
+.back svg,
+#guide svg {
+  width: 18px;
+  height: 18px;
+}
+#guide,
+.back {
+  padding: 0 20px;
+  height: 48px;
+  border-radius: 32px;
+}
+#guide {
+  background: var(--deep);
+  color: white;
+  box-shadow: var(--float);
+}
+#guide svg {
+  fill: currentColor;
+  width: 16px;
+}
+#guide:hover {
+  background: #027460;
+}
+.night #guide {
+  background: #d0f3e3;
+  color: #064a3e;
+}
+.moods button:hover,
+.back:hover,
+.plan-toggle:hover,
+.tools button:hover {
+  background: #e0f2ec;
+}
+.moods button[aria-pressed='true'] {
+  background: var(--deep);
+  color: white;
+}
+.back {
+  position: absolute;
+  left: var(--edge);
+  top: 96px;
+  padding-left: 12px;
+  height: 44px;
+}
+.markers button {
+  position: absolute;
+  translate: -50% -50%;
+  padding: 6px 12px 6px 6px;
+  gap: 6px;
+  border-radius: 24px;
+  background: white;
+  box-shadow:
+    0 2px 8px #21252242,
+    0 6px 24px #28281d30;
+  color: #15342e;
+  white-space: nowrap;
+}
+.markers strong {
+  font-size: 12px;
+  font-weight: 600;
+}
+.markers span,
+.plan-list span {
+  font-size: 12px;
+  background: var(--green);
+  color: #fff;
+  border-radius: 50%;
+  width: 24px;
+  height: 24px;
+  display: grid;
+  place-items: center;
+}
+.markers button i {
+  position: absolute;
+  top: 50%;
+  left: calc(50% - 1px);
+  width: 2px;
+  background: white;
+  pointer-events: none;
+  box-shadow: 1px 3px 4px #0003;
+  transform-origin: top;
+  z-index: -1;
+}
+.markers button i:after {
+  content: '';
+  position: absolute;
+  bottom: -5px;
+  left: -4px;
+  width: 6px;
+  height: 6px;
+  border: 2px solid white;
+  background: var(--green);
+  border-radius: 50%;
+}
+.markers button:before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: inherit;
+  z-index: -1;
+  border-radius: inherit;
+}
+.markers button i {
+  z-index: -2;
+}
+.markers button:hover,
+.markers button:focus-visible {
+  transform: translateY(-3px);
+  z-index: 1;
+  color: var(--green);
+  background: #effff7;
+}
+.plans,
+.tools,
+.hints {
+  position: absolute;
+  bottom: var(--edge);
+}
+.plans {
+  left: var(--edge);
+  z-index: 2;
+}
+.plan-toggle {
+  display: none;
+  height: 44px;
+  padding: 0 16px;
+}
+.plan-box {
+  padding: 12px 16px;
+  gap: 16px;
+  border-radius: 16px;
+}
+.plan-content {
+  text-align: center;
+  font-weight: 600;
+  font-size: 12px;
+}
+.plan-content small {
+  display: none;
+}
+.plan {
+  position: relative;
+  width: 112px;
+  height: 184px;
+  margin-top: 8px;
+}
+.plan button {
+  position: absolute;
+  left: var(--left);
+  top: var(--top);
+  width: var(--width);
+  height: var(--height);
+  box-shadow: inset 0 0 0 1px #92ada5;
+  background: #e1ebe7;
+  font-size: 12px;
+  color: #174940;
+}
+.plan button:nth-child(4) {
+  align-items: end;
+  padding-bottom: 12px;
+}
+.plan button:nth-child(5) {
+  background: #c3dad3;
+}
+.plan button:nth-child(1),
+.plan button:nth-child(n + 9) {
+  background: #f5f0dd;
+}
+.plan button:hover,
+.plan button[aria-pressed='true'] {
+  background: var(--green);
+  color: white;
+}
+.plan-list {
+  display: none;
+}
+.tools {
+  right: var(--edge);
+  padding: 4px;
+}
+.hints {
+  padding: 14px 20px;
+  font-size: 14px;
+  white-space: nowrap;
+  gap: 12px;
+}
+.hints span:not(:first-child):before {
+  content: '·';
+  padding-right: 12px;
+}
+.touch,
+.in-room .hints {
+  display: none;
+}
+.detail {
+  position: absolute;
+  right: var(--edge);
+  top: 50%;
+  translate: 0 -50%;
+  width: 336px;
+  padding: 12px 12px 4px;
+  overflow: hidden;
+}
+.carousel {
+  height: 208px;
+  position: relative;
+  border-radius: 16px;
+  overflow: hidden;
+  background: #1a2522;
+  touch-action: pan-y pinch-zoom;
+}
+#enlarge {
+  width: 100%;
+  height: 100%;
+}
+#enlarge img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+#enlarge img.wide {
+  object-fit: cover;
+}
+#enlarge span,
+.carousel > button:not(#enlarge),
+.photo-count {
+  display: grid;
+  place-items: center;
+  position: absolute;
+  background: #111a18ad;
+  color: white;
+  border-radius: 50%;
+}
+#enlarge span {
+  top: 8px;
+  right: 8px;
+  width: 32px;
+  height: 32px;
+}
+#enlarge svg {
+  width: 16px;
+}
+.carousel > button:not(#enlarge) {
+  top: 50%;
+  translate: 0 -50%;
+  width: 36px;
+  height: 36px;
+}
+.carousel > button:not(#enlarge):hover {
+  background: #141d19;
+}
+#prev-image {
+  left: 8px;
+}
+#next-image {
+  right: 8px;
+}
+.photo-count {
+  pointer-events: none;
+  bottom: 8px;
+  left: 50%;
+  translate: -50% 0;
+  font-size: 12px;
+  padding: 4px 8px;
+  border-radius: 20px;
+}
+.carousel.single #prev-image,
+.carousel.single #next-image,
+.carousel.single .photo-count {
+  display: none;
+}
+.description {
+  padding: 20px 12px;
+}
+.description h3 {
+  font-size: 24px;
+  letter-spacing: -0.04em;
+}
+.description p {
+  font-size: 14px;
+  line-height: 1.5;
+  margin-top: 8px;
+  color: #40514c;
+}
+.step {
+  border-top: 1px solid #17251f21;
+  justify-content: space-between;
+  font-size: 14px;
+  padding: 4px 0;
+}
+.step button {
+  background: #ffffffba;
+}
+.step button:hover {
+  background: var(--green);
+  color: white;
+}
+@media (pointer: coarse) {
+  .desktop {
+    display: none;
+  }
+  .touch {
+    display: inline;
+  }
+}
+@media (max-width: 1100px), (max-height: 690px) {
+  .plan-toggle {
+    display: flex;
+  }
+  .plan-box {
+    display: none;
+    position: absolute;
+    left: 0;
+    bottom: 56px;
+  }
+  .expanded .plan-box {
+    display: flex;
+  }
+  .plan-list {
+    display: grid;
+    gap: 0;
+  }
+  .plan-list button {
+    min-width: 44px;
+    min-height: 44px;
+    text-align: left;
+    justify-content: start;
+    font-size: 14px;
+    padding: 4px;
+    border-radius: 4px;
+  }
+  .plan-list button:hover,
+  .plan-list button[aria-pressed='true'] {
+    background: var(--soft);
+    color: var(--green);
+  }
+  .plan-content small {
+    display: block;
+    font-size: 12px;
+    color: var(--muted);
+    margin-top: 12px;
+  }
+  /* Individual cells stay tappable, including the desk within bedroom 1. */
+  .plan {
+    display: grid;
+    width: 176px;
+    height: auto;
+    grid-template-columns: repeat(4, 44px);
+    grid-auto-rows: 48px;
+    grid-template-areas:
+      'yard yard . .'
+      'kitchen bath desk desk'
+      'kitchen bath first first'
+      'kitchen laundry first first'
+      'living living second second'
+      'living living second second'
+      'front front . .'
+      'parking parking parking .';
+  }
+  .plan button {
+    position: static;
+    width: auto;
+    height: auto;
+    min-width: 44px;
+    min-height: 44px;
+    font-size: 14px;
+  }
+  .plan button:nth-child(1) { grid-area: front; }
+  .plan button:nth-child(2) { grid-area: living; }
+  .plan button:nth-child(3) { grid-area: kitchen; }
+  .plan button:nth-child(4) {
+    grid-area: first;
+    align-items: center;
+    padding-bottom: 0;
+  }
+  .plan button:nth-child(5) { grid-area: desk; }
+  .plan button:nth-child(6) { grid-area: second; }
+  .plan button:nth-child(7) { grid-area: bath; }
+  .plan button:nth-child(8) { grid-area: laundry; }
+  .plan button:nth-child(9) { grid-area: yard; }
+  .plan button:nth-child(10) { grid-area: parking; }
+  .tour-name div {
+    display: none;
+  }
+  .markers strong {
+    position: absolute;
+    height: 1px;
+    width: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  .markers button {
+    padding: 8px;
+  }
+  .markers span {
+    width: 28px;
+    height: 28px;
+  }
+}
+@media (max-width: 960px), (max-height: 690px) {
+  #explorer {
+    --edge: 16px;
+  }
+  .hints {
+    display: none;
+  }
+  .moods button {
+    padding: 0 12px;
+  }
+}
+@media (max-width: 700px) and (min-height: 541px) {
+  #explorer {
+    --edge: 12px;
+  }
+  .tour-top {
+    top: max(12px, env(safe-area-inset-top));
+  }
+  .moods {
+    top: 60px;
+  }
+  .moods button {
+    font-size: 14px;
+    height: 36px;
+  }
+  #guide {
+    height: 44px;
+    padding: 0 16px;
+  }
+  .tour-name div {
+    display: block;
+  }
+  .tour-name h2 {
+    font-size: 16px;
+  }
+  .tour-name {
+    gap: 8px;
+  }
+  .tour-name p {
+    font-size: 12px;
+  }
+  .in-room .back {
+    top: auto;
+    left: 12px;
+    bottom: calc(348px + env(safe-area-inset-bottom));
+    height: 44px;
+    padding: 0 12px;
+  }
+  .plans,
+  .tools {
+    bottom: max(16px, env(safe-area-inset-bottom));
+  }
+  .in-room .plans,
+  .in-room .tools {
+    bottom: calc(348px + env(safe-area-inset-bottom));
+  }
+  .in-room .plans {
+    left: 136px;
+  }
+  .in-room .plan-toggle,
+  .in-room .tools {
+    padding: 0;
+  }
+  .in-room .plan-toggle {
+    width: 44px;
+  }
+  .in-room .plan-toggle span {
+    display: none;
+  }
+  .in-room .tools button {
+    width: 44px;
+  }
+  .in-room:has(.plans.expanded) .detail,
+  #explorer:has(.plans.expanded) .hints {
+    display: none;
+  }
+  .in-room:has(.plans.expanded) :is(.plans, .tools, .back) {
+    bottom: max(16px, env(safe-area-inset-bottom));
+  }
+  .plans.expanded .plan-box {
+    position: fixed;
+    left: 12px;
+    bottom: calc(56px + max(16px, env(safe-area-inset-bottom)));
+    max-height: calc(100dvh - 208px - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+    overflow-y: auto;
+    align-items: flex-start;
+    background: #fffffff7;
+  }
+  .plan-box {
+    width: calc(100vw - 24px);
+    justify-content: space-around;
+    gap: 8px;
+    padding: 12px;
+  }
+  .plan-list button {
+    font-size: 14px;
+    padding: 4px;
+  }
+  .detail {
+    width: 100%;
+    height: calc(336px + env(safe-area-inset-bottom));
+    bottom: 0;
+    top: auto;
+    right: 0;
+    translate: none;
+    padding: 12px 16px env(safe-area-inset-bottom);
+    border-radius: 24px 24px 0 0;
+    display: flex;
+    flex-direction: column;
+  }
+  .carousel {
+    height: 156px;
+    flex: none;
+  }
+  .description {
+    padding: 12px 4px;
+    flex: 1;
+  }
+  .description h3 {
+    font-size: 20px;
+  }
+  .description p {
+    margin-top: 4px;
+    line-height: 1.4;
+  }
+  .step {
+    padding: 0;
+  }
+}
+@media (max-width: 374px) {
+  .tour-name div,
+  .plan-toggle span {
+    display: none;
+  }
+  .in-room .plans {
+    left: 132px;
+  }
+
+  .in-room .tools button {
+    width: 38px;
+  }
+  .plan-box {
+    padding: 8px;
+    gap: 4px;
+  }
+  .plan-list button {
+    font-size: 12px;
+    gap: 4px;
+    padding: 0;
+  }
+  .plan-list span {
+    flex-shrink: 0;
+  }
+  .carousel {
+    height: 144px;
+  }
+}
+@media (max-height: 540px) {
+  .detail {
+    width: 256px;
+    top: 76px;
+    bottom: 12px;
+    translate: none;
+    padding: 8px;
+    overflow: auto;
+    border-radius: 16px;
+  }
+  .carousel {
+    height: clamp(80px, 30dvh, 154px);
+  }
+  .description {
+    padding: 8px 4px;
+  }
+  .description h3 {
+    font-size: 18px;
+  }
+  .description p {
+    font-size: 12px;
+    margin-top: 4px;
+  }
+  .step {
+    padding: 0;
+  }
+  .step button {
+    height: 36px;
+  }
+  .in-room .tools {
+    right: 284px;
+  }
+  .plan-box {
+    max-height: calc(100dvh - 92px);
+    overflow: auto;
+    align-items: start;
+  }
+  .moods {
+    left: 80px;
+    translate: none;
+  }
+  .moods button {
+    padding: 0 8px;
+    font-size: 12px;
+    gap: 4px;
+  }
+  #guide {
+    padding: 0 12px;
+  }
+  .plan-toggle span {
+    display: none;
+  }
+  .in-room .back {
+    top: 76px;
+    left: 16px;
+  }
+}
+
+@media (min-width: 701px) and (max-width: 820px) {
+  .in-room .back {
+    top: 76px;
+    left: 16px;
+  }
+}
+@media (min-height: 541px) and (max-height: 759px) and (max-width: 700px) {
+  .in-room .moods {
+    top: 0;
+  }
+  .in-room #guide {
+    position: absolute;
+    top: 52px;
+    right: 0;
+    height: 36px;
+  }
+  .in-room .detail {
+    height: 288px;
+    padding-top: 8px;
+  }
+  .in-room .carousel {
+    height: 116px;
+  }
+  .in-room .tools,
+  .in-room .plans,
+  .in-room .back {
+    bottom: 296px;
+  }
+
+  .description {
+    padding: 8px 4px;
+  }
+  .description p {
+    font-size: 12px;
+  }
+}
+
+@media (max-width: 700px) and (min-height: 760px) {
+  .hints {
+    display: flex;
+    bottom: 96px;
+    font-size: 12px;
+    padding: 10px 16px;
+  }
+  .in-room .hints,
+  .hints .desktop {
+    display: none;
+  }
+  .hints .touch {
+    display: inline;
+  }
+}
+@media (max-width: 400px) and (max-height: 759px) {
+  .in-room .moods {
+    left: auto;
+    right: 0;
+    translate: none;
+  }
+  .in-room .moods button {
+    padding: 0 8px;
+    gap: 4px;
+  }
+}
