@@ -1,4 +1,6 @@
 import * as T from 'three'
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js'
+import { Occlusion } from './occlusion'
 import { finishes } from './patterns'
 import { garden } from './garden'
 import { structure } from './structure'
@@ -9,8 +11,8 @@ import { reduced } from '../ui'
 const moods = [
   {
     sky: 0xe7f0ed,
-    ambient: 0xf1f6ff,
-    bounce: 0xe6d6c6,
+    ambient: 0xf7faff,
+    bounce: 0xeeeae3,
     fill: 1.87,
     sun: 0xfff1dc,
     power: 1.89,
@@ -56,12 +58,18 @@ export function makeScene(canvas: HTMLCanvasElement, onChange: () => void, onDra
   let pan = 0, pitch = 0, magnification = 1, arrival = 0, mood = 0
   const camera = new T.OrthographicCamera(-1, 1, 1, -1, 0.1, 140)
   const world = new T.Scene()
-  const house = structure(),
+  const environment = new RoomEnvironment()
+  const generator = new T.PMREMGenerator(renderer)
+  world.environment = generator.fromScene(environment, .04, .1, 30, { size: 64 }).texture
+  environment.dispose()
+  generator.dispose()
+  const occlusion = new Occlusion()
+  const house = structure(occlusion),
     yard = garden()
   world.add(...Object.values(house), ...Object.values(yard))
   const interior = new Kit()
   interior.box('#f7f5ef', .125, 2.64, 0, 9.57, .105, 9.75)
-  const ceiling = interior.bake()
+  const ceiling = interior.bake(occlusion)
   world.add(ceiling)
   const shadow = new Kit()
   shadow.shade(0.19, 0.87, 25, 26, -1.01)
@@ -81,14 +89,24 @@ export function makeScene(canvas: HTMLCanvasElement, onChange: () => void, onDra
     [2.25, 1.48, -4.2],
     [1.58, 1.37, 2.58],
     [-2.57, 2.17, -2.36],
-    [0.2, 1.84, -2.974],
+    [-.29, 1.77, -2.44],
     [-3.44, 1.96, 5.5],
   ].map(([x, y, z]) => {
     const point = new T.PointLight(0xffad55, 0, 4.9, 1.65)
     point.position.set(x, y, z)
     return point
   })
-  world.add(sky, sun, ...lamps)
+  // Diffuse bounce at the blinds and the two glazed doors.
+  const windows = [
+    [-4.67, 1.57, 2.85], [-4.67, 1.59, -2.39], [-2.04, 1.55, -4.85],
+    [1.79, 1.63, -4.89], [4.98, 1.6, -3.18], [2.94, 1.58, 4.9],
+    [.18, 1.77, -4.88],
+  ].map(([x, y, z]) => {
+    const light = new T.PointLight(0xf3fbff, 0, 4.7, 1.45)
+    light.position.set(x, y, z)
+    return light
+  })
+  world.add(sky, sun, ...lamps, ...windows)
 
   let dirty = true,
     active = false,
@@ -111,13 +129,20 @@ export function makeScene(canvas: HTMLCanvasElement, onChange: () => void, onDra
     canvas.style.backgroundColor = stage.parentElement!.style.backgroundColor = '#' + m.sky.toString(16)
     sky.color.setHex(m.ambient)
     sky.groundColor.setHex(m.bounce)
-    sky.intensity = indoors ? m.fill * 1.24 : m.fill
+    sky.intensity = indoors ? m.fill * .78 : m.fill
+    world.environmentIntensity = [.21, .14, .035][index]
+    windows.forEach((p) => {
+      p.color.setHex(index === 1 ? 0xffc894 : 0xe5f2ff)
+      p.intensity = indoors ? [1.32, .87, .04][index] : 0
+    })
     sun.position.fromArray(m.pos)
     sun.color.setHex(m.sun)
     sun.intensity = indoors ? m.power * .47 : m.power
     lamp.emissiveIntensity = m.lamps
     pool.opacity = m.lamps * 0.43
-    lamps.forEach((p) => (p.intensity = m.lamps * 2.38))
+    lamps.forEach((p, i) => {
+      p.intensity = indoors && !index ? [.07, 1.5, .08, .12, 1.08, .85, .04][i] : m.lamps * 2.38
+    })
     redraw(true)
   }
   function visibility() {

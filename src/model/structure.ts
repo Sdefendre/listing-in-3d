@@ -1,8 +1,9 @@
+import type { Occlusion } from './occlusion'
 import { Kit, half, ink, lamp, white, glass, steel, walnut, oak, pool } from './kit'
 import { floor, stars, rug, horses, chairPrint, landscape, mandala, seascape } from './patterns'
 import { dining, firstBedroom, frame, kitchen, living, secondBedroom, tvWall } from './furniture'
 
-const plaster = '#fff5df'
+const plaster = '#faf9f4'
 const slate = '#485561'
 const siding = '#a8b6b5'
 function wall(k: Kit, a: number, b: number, lo = 0, hi = 2.59) {
@@ -159,7 +160,7 @@ function roof(k: Kit) {
   k.box(lamp, -3.0, 1.8, 5.1, .137, .222, .085)
 }
 
-export function structure() {
+export function structure(occlusion: Occlusion) {
   const base = new Kit()
   base.box('#b8afa5', .125, -.16, 0, 9.71, .28, 9.88, .04)
   base.box(floor, .125, -.033, 0, 9.44, .066, 9.59)
@@ -248,18 +249,18 @@ export function structure() {
   for (const x of [-.226, .226]) chair.box(walnut, x, .69, -.294, .048, .55, .052).rotation.x = -.17
   roof(top)
   return {
-    base: base.bake(),
-    north: north.bake(),
-    south: south.bake(),
-    east: east.bake(),
-    west: west.bake(),
-    tv: tv.bake(),
-    divider: divider.bake(),
-    closet: closet.bake(),
-    hall: hall.bake(),
-    laundry: washer.bake(),
-    bath: bath.bake(),
-    cooking: cooking.bake(),
+    base: base.bake(occlusion),
+    north: north.bake(occlusion),
+    south: south.bake(occlusion),
+    east: east.bake(occlusion),
+    west: west.bake(occlusion),
+    tv: tv.bake(occlusion),
+    divider: divider.bake(occlusion),
+    closet: closet.bake(occlusion),
+    hall: hall.bake(occlusion),
+    laundry: washer.bake(occlusion),
+    bath: bath.bake(occlusion),
+    cooking: cooking.bake(occlusion),
     roof: top.bake(),
   }
 }

@@ -1,4 +1,5 @@
 import * as T from 'three'
+import type { Occlusion } from './occlusion'
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
 
@@ -6,9 +7,9 @@ export type Finish = string | T.Material
 const plain = new T.MeshLambertMaterial({ vertexColors: true })
 export const lamp = new T.MeshLambertMaterial({ color: 0xffefcf, emissive: 0xffc16c })
 export const glass = new T.MeshPhongMaterial({
-  color: 0x82d9e1,
+  color: 0xc9e5e1,
   transparent: true,
-  opacity: 0.32,
+  opacity: 0.1,
   depthWrite: false,
   side: T.DoubleSide,
 })
@@ -111,7 +112,7 @@ export class Kit {
     mesh.rotation.x = -half
     return mesh
   }
-  bake() {
+  bake(occlusion?: Occlusion) {
     const batches = new Map<T.Material, T.BufferGeometry[]>()
     this.root.updateMatrixWorld()
     this.root.traverse((obj) => {
@@ -120,6 +121,7 @@ export class Kit {
       const geo = obj.geometry.index ? obj.geometry.toNonIndexed() : obj.geometry
       if (m === plain) geo.deleteAttribute('uv')
       geo.applyMatrix4(obj.matrixWorld)
+      occlusion?.add(geo, m)
       if (!batches.has(m)) batches.set(m, [])
       batches.get(m)!.push(geo)
     })
