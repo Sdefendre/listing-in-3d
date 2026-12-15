@@ -811,3 +811,8 @@
     left: 104px;
   }
 }
+@media (min-width: 680px) and (max-height: 540px) {
+  .eye-level .back {
+    inset: auto auto calc(var(--edge) + 4px) 80px;
+  }
+}

@@ -1,4 +1,5 @@
 import * as T from 'three'
+import { randomSeries, texture } from './kit'
 
 // Perspective-rectified surface samples from public/photos. No room-sized
 // images, projected backgrounds or additional listing requests.
@@ -17,13 +18,15 @@ function finish(name: string, u = 1, v = 1, roughness = .82, metalness = 0) {
 
 export const floor = finish('boards', 2, 2, .52)
 floor.map!.wrapS = floor.map!.wrapT = T.RepeatWrapping
+floor.color.set('#ebe9e7')
 export const medallions = finish('quilt', 1.61, 1.96)
 export const ivory = finish('ivory', 1.15, 1.13)
 export const weave = finish('weave', 2, 2)
 weave.color.setScalar(1.39)
 export const cushion = finish('teal', 3, 3)
-export const stars = finish('tile', 1.6, 6, .42)
+export const stars = finish('tile', 2.4, 9, .42)
 export const rug = finish('rug', 3, 5)
+rug.color.setRGB(1.58, 1.27, 1.08)
 export const timber = finish('timber', 1.45, 1.94)
 timber.color.set('#ad947a')
 export const wood = finish('oak')
@@ -52,8 +55,8 @@ export const screen = new T.MeshStandardMaterial({ color: '#161618', metalness: 
 
 export const stone = finish('stone', 1, 1, .38)
 stone.color.set('#b0afaf')
-export const washerFront = finish('dryer', 1, 1, .4)
-export const dryerFront = finish('washer', 1, 1, .4)
+export const washerFront = finish('washer', 1, 1, .4)
+export const dryerFront = finish('dryer', 1, 1, .4)
 export const mirror = new T.MeshStandardMaterial({ color: '#c7c8c1', metalness: .59, roughness: .29 })
 export const led = new T.MeshBasicMaterial({ color: '#fffceb' })
 
@@ -62,3 +65,20 @@ export const welcome = finish('mat')
 export const reflection = finish('glass', 1, 1, .32)
 export const cedar = finish('slat', 2, 1)
 export const wicker = finish('basket', 4, 2)
+
+// Subtle plaster stipple. A small repeating swatch keeps the grain at room
+// scale without baking the shadows of any one view into the walls.
+const grain = texture((c) => {
+  const rng = randomSeries()
+  const image = c.createImageData(256, 256)
+  for (let i = 0; i < image.data.length; i += 4) {
+    const value = 235 + rng() * 17
+    image.data.set([value, value, value, 255], i)
+  }
+  c.putImageData(image, 0, 0)
+}, 256)
+grain.wrapS = grain.wrapT = T.RepeatWrapping
+grain.repeat.set(4, 3)
+export const plaster = new T.MeshStandardMaterial({
+  color: '#fffdf8', map: grain, roughness: .98, bumpMap: grain, bumpScale: .003,
+})

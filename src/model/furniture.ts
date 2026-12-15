@@ -1,6 +1,9 @@
 import * as T from 'three'
 import { Kit, type Finish, glass, half, ink, lamp, oak, pool, steel, walnut, white } from './kit'
-import { appliances, tabletop, splash, marble, screen, stainless, cushion, darkWood, ivory, medallions, print, timber, weave, wood } from './patterns'
+import {
+  appliances, cushion, darkWood, ivory, marble, medallions, print,
+  screen, splash, stainless, tabletop, timber, weave, wood,
+} from './patterns'
 
 export function frame(k: Kit, x: number, y: number, z: number, w: number, h: number, art: Finish = print) {
   k.box(walnut, x, y, z, w, h, .055)
@@ -13,7 +16,7 @@ function legs(k: Kit, w: number, h: number, d: number, r = .024, color = ink) {
 }
 export function living(k: Kit) {
   // Sofa and console face the TV wall. Positive local Z is the seat front.
-  const s = k.at(-1.14, 0, 4.18, Math.PI)
+  const s = k.at(-1.14, 0, 4.1, Math.PI)
   s.shade(0, 0, 3.9, 1.84)
   legs(s, 2, .24, .66, .056, walnut)
   s.box('#126162', 0, .27, 0, 2.38, .26, .9, .09)
@@ -36,18 +39,17 @@ export function living(k: Kit) {
       .095,
     )
     pillow.rotation.set(-.25, side * -.35, side * .23)
-    const end = s.at(side * 1.57, 0, -.012)
+    const end = s.at(side * 1.57, 0, side > 0 ? -.012 : .094)
     legs(end, .493, .631, .432, .017)
-    end.box(wood, 0, .62, 0, .561, .083, .54, .009)
+    end.box(tabletop, 0, .62, 0, .561, .083, .54, .009)
     if (side < 0) {
       end.tube(ink, 0, .684, 0, .119, .042)
       end.tube(ink, 0, 1.05, 0, .022, .765)
       for (const y of [.855, 1.095, 1.29]) end.ball('#292725', 0, y, 0, .056, .13, .056, 2)
       end.tube(lamp, 0, 1.52, 0, .24, .29, .267, 36)
     } else end.tube(glass, 0, .792, 0, .061, .261)
-
   }
-  const table = k.at(-.945, 0, 2.68)
+  const table = k.at(-.889, 0, 2.627)
   table.shade(0, 0, 2.37, 1.53)
   for (const side of [-1, 1]) {
     for (const y of [.045, .33]) table.box(ink, side * .638, y, 0, .048, .05, .78)
@@ -59,27 +61,31 @@ export function living(k: Kit) {
   const console = k.at(-4.295, 0, 2.9, half)
   console.shade(0, 0, 2.44, .82)
   legs(console, 1.72, .76, .31)
-  console.box(wood, 0, .75, 0, 1.96, .13, .43, .02)
-  console.tube('#ebceab', -.49, .887, 0, .17, .14, .08)
+  console.box(tabletop, 0, .75, 0, 1.96, .13, .43, .02)
+  console.tube('#c4a586', -.178, .867, .027, .152, .111, .084, 32)
   for (let j = 0; j < 6; j++)
     console.ball(
       j % 2 ? '#fff4d8' : '#ad7959',
-      -.49 + .09 * Math.sin(j),
-      .967,
+      -.178 + .09 * Math.sin(j),
+      .918,
       .085 * Math.cos(j),
       .052,
     )
-
 }
 export function tvWall(k: Kit) {
   k.box(timber, -1, 1.295, .745, 2.16, 2.59, .035)
   k.box(ink, -1, 1.79, .85, 1.74, 1.01, .127, .037)
   k.box(screen, -1, 1.79, .922, 1.68, .944, .015)
-  for (const x of [-1.16, -.889]) k.beam(ink, [x, 1.08, .853], [x + .023, .841, .781], .006)
+  for (const x of [-1.16, -.889]) {
+    k.beam(ink, [x, 1.32, .853], [x + .023, 1.06, .781], .005)
+    k.beam(ink, [x + .023, 1.06, .781], [x + .021, .994, .781], .005)
+  }
+  k.tube('#242426', -2.255, .362, .38, .151, .716, .139, 32)
+  k.tube(ink, -2.255, .739, .38, .144, .074, .168, 32)
   k.box(white, -.418, .411, .771, .071, .126, .017)
 }
 export function dining(k: Kit) {
-  const d = k.at(-3.89, 0, -2.1)
+  const d = k.at(-3.81, 0, -2.04)
   d.shade(0, 0, 2.4, 3.83)
   for (const x of [-.406, .406])
     for (const z of [-.94, .94]) d.tube(walnut, x, .377, z, .028, .755, .016, 8)
@@ -100,7 +106,7 @@ export function dining(k: Kit) {
 }
 
 export function ceilingFixtures(k: Kit) {
-  const drop = k.at(-3.83, 2.04, -2.1)
+  const drop = k.at(-3.74, 2.04, -2.1)
   drop.box(ink, 0, .517, 0, .166, .05, .253)
   for (const side of [-1, 1]) {
     drop.box(ink, side * .22, 0, 0, .021, .036, .88)
@@ -186,6 +192,10 @@ export function firstBedroom(k: Kit) {
   bed(k.at(3.44, 0, -4.63), true)
   const desk = k.at(1.68, 0, -4.33)
   desk.shade(0, 0, 1.85, 1.67)
+  desk.box(white, -.541, .234, 1.036, .026, .134, .094)
+  const cord = [[-.511, .235, 1.036], [-.423, .204, 1.03], [-.381, .023, .976],
+    [-.426, .009, .81], [-.447, .017, .476], [-.413, .025, .31], [-.317, .774, -.189]]
+  for (let j = 1; j < cord.length; j++) desk.beam(ink, cord[j - 1], cord[j], .005)
   for (const side of [-1, 1]) {
     for (const end of [-1, 1])
       for (const spread of [-1, 1])

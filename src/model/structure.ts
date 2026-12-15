@@ -1,9 +1,13 @@
 import type { Occlusion } from './occlusion'
 import { Kit, half, ink, lamp, white, glass, steel, walnut, pool } from './kit'
-import { wood, front, welcome, reflection, cedar, wicker, screen, dryerFront, washerFront, stone, mirror, led, stainless, timber, gardenView, pane, floor, stars, rug, horses, chairPrint, landscape, mandala, seascape } from './patterns'
+import {
+  cedar, chairPrint, dryerFront, floor, front, gardenView, horses,
+  landscape, led, mandala, mirror, pane, plaster, reflection,
+  rug, screen, seascape, stainless, stars, stone, timber,
+  washerFront, welcome, wicker, wood,
+} from './patterns'
 import { dining, firstBedroom, frame, kitchen, living, secondBedroom, tvWall } from './furniture'
 
-const plaster = '#faf9f4'
 const slate = '#485561'
 const siding = '#dededb'
 function wall(k: Kit, a: number, b: number, lo = 0, hi = 2.59) {
@@ -96,13 +100,13 @@ function laundry(k: Kit) {
   l.tube('#775a89', .137, 1.955, .42, .066, .21, .079)
   l.tube(white, .137, 2.079, .42, .038, .046)
   l.box(ink, -.213, 2.226, .764, 1.47, .069, .052)
-  const door = l.at(-.605, 0, .779)
-  door.box('#e2e0d6', 0, 1.089, 0, .735, 2.178, .033)
+  const door = l.at(-.671, 0, .779)
+  door.box('#bcb9af', 0, 1.089, 0, .735, 2.178, .033)
   for (const x of [-.34, .34]) door.box(white, x, 1.089, .029, .065, 2.178, .057)
   for (const y of [.045, 1.09, 2.13]) door.box(white, 0, y, .029, .646, .086, .057)
   for (let i = 0; i < 27; i++)
     for (const y of [.109, 1.153])
-      door.box('#f8f6ed', 0, y + i * .0354, .038, .627, .032, .032).rotation.x = -.43
+      door.box('#f8f6ed', 0, y + i * .0354, .038, .627, .026, .031).rotation.x = -.43
 }
 
 function bathroom(k: Kit) {
@@ -223,12 +227,12 @@ export function structure(occlusion: Occlusion) {
   for (const [x, z, w, d] of [
     [-.65, -2.08, .167, 5.45],
     [1.05, -3.25, .167, 3.1],
-    [1.05, 2.71, .167, 4.19],
+    [1.05, 2.855, .167, 3.89],
     [2.95, 0, 3.8, .164],
     [-1, .65, 2.16, .166],
     [-4.32, .65, .556, .166],
     [-.44, -1.85, .424, .166],
-    [.875, -1.85, .35, .166],
+    [.954, -1.85, .103, .166],
   ]) {
     base.box(white, x, .198, z, w, .396, d)
   }
@@ -265,7 +269,7 @@ export function structure(occlusion: Occlusion) {
     [3.76, .933, 'front'],
   ])
   frame(south.at(-1.14, 1.73, 4.68, Math.PI), 0, 0, 0, 1.23, 1.08)
-  exterior(east, 4.85, 0, -half, 9.6, [[-3.39, 1.175]])
+  exterior(east, 4.85, 0, -half, 9.6, [[-3.35, 1.53]])
   frame(east.at(4.72, 1.48, -.837, -half), 0, 0, 0, 1.02, .873, landscape)
   exterior(west, -4.6, 0, half, 9.6, [
     [-2.85, 2.4],
@@ -281,6 +285,7 @@ export function structure(occlusion: Occlusion) {
   wall(tv.at(-1, 0, .65), -1.08, 1.08)
   wall(tv.at(-4.32, 0, .65), -.28, .28)
   tvWall(tv)
+  tv.box(timber, -4.31, 1.11, .748, .535, 2.22, .047)
   tv.box(timber, -3.36, 2.398, .702, 2.56, .384, .12)
   tv.box(timber, .565, 2.398, .702, .97, .384, .12)
   for (const x of [-4.035, -2.1, .1]) tv.box(white, x, 1.106, .686, .053, 2.212, .198)
@@ -298,6 +303,10 @@ export function structure(occlusion: Occlusion) {
   picture.box(horses, 0, 0, .026, .983, .731, .016)
   wall(closet.at(0, 0, 0), 1.05, 4.85)
   wall(hall.at(-.65, 0, 0, half), -.65, 4.8)
+  // Jambs and lintel frame the opening from the utility hall.
+  wall(bath.at(.2, 0, -1.85), -.77, -.51)
+  wall(bath.at(.2, 0, -1.85), .747, .77)
+  wall(bath.at(.2, 0, -1.85), -.51, .73, 2.29)
   const washer = new Kit()
   laundry(washer)
   bathroom(bath)
