@@ -45,6 +45,7 @@ export type ModelBuilder = (
 ) => {
   lamps: number[][]
   daytime?: number[]
+  upper?: { lamps: number[][]; windows: number[][] }
   windows: number[][]
   light(index: number): void
   visibility(pose: Pose, place: Place | undefined, eyeLevel: boolean, floor: number): void
@@ -61,10 +62,7 @@ export function makeScene(
   let floor = 0
   const overview = () => ({ ...floors[floor].overview, zoom: 1, detail: 0 })
   const renderer = new T.WebGLRenderer({ canvas, antialias: true, alpha: true })
-  if (floors.length > 1) {
-    renderer.toneMapping = T.NeutralToneMapping
-    renderer.toneMappingExposure = 1.08
-  }
+  renderer.toneMapping = T.ACESFilmicToneMapping
   renderer.shadowMap.enabled = true
   renderer.shadowMap.type = T.PCFShadowMap
   renderer.shadowMap.autoUpdate = false
@@ -92,15 +90,15 @@ export function makeScene(
   Object.assign(sun.shadow.camera, { left: -12, right: 12, top: 12, bottom: -12, near: 0.1, far: 40 })
   sun.shadow.normalBias = 0.029
   sun.shadow.bias = -0.0003
-  sun.shadow.radius = 3
+  sun.shadow.radius = innerWidth <= 700 ? 2 : 3.5
   const lamps = model.lamps.map(([x, y, z]) => {
-    const point = new T.PointLight(0xffad55, 0, 4.9, 1.65)
+    const point = new T.PointLight(0xffb568, 0, 4.7, 2)
     point.position.set(x, y, z)
     return point
   })
   // Diffuse bounce at the blinds and rear glazing.
   const windows = model.windows.map(([x, y, z]) => {
-    const light = new T.PointLight(0xf3fbff, 0, 4.7, 1.45)
+    const light = new T.PointLight(0xe6f3ff, 0, 6.2, 1.7)
     light.position.set(x, y, z)
     return light
   })
@@ -124,22 +122,39 @@ export function makeScene(
     const m = moods[index]
     const indoors = lens && !places[selected].outside && places[selected].name !== 'Backyard'
     canvas.style.backgroundColor = stage.parentElement!.style.backgroundColor = '#' + m.sky.toString(16)
+    // Balance window daylight against a warm falloff near each lamp.
+    renderer.toneMappingExposure = (indoors ? [0.956, 1.02, 1.23] : [0.97, 1.01, 1.17])[index]
     sky.color.setHex(m.ambient)
     sky.groundColor.setHex(m.bounce)
-    sky.intensity = indoors ? m.fill * 0.74 : m.fill
-    world.environmentIntensity = [0.21, 0.14, 0.035][index]
-    windows.forEach((p) => {
+    sky.intensity = indoors ? m.fill * 0.372 : m.fill
+    world.environmentIntensity = [0.19, 0.11, 0.047][index]
+    // Floor-local coordinates avoid lighting a bedroom with the fixtures downstairs.
+    const apertures = floor ? model.upper?.windows : model.windows
+    const fixtures = floor ? model.upper?.lamps : model.lamps
+    windows.forEach((p, i) => {
+      const point = apertures?.[i]
+      if (!point) {
+        p.intensity = 0
+        return
+      }
+      p.position.fromArray(point)
       p.color.setHex(index === 1 ? 0xffc894 : 0xe5f2ff)
-      p.intensity = indoors ? [1.32, 0.87, 0.04][index] : 0
+      p.intensity = indoors ? [3.32, 1.34, 0.072][index] : 0
     })
     sun.position.fromArray(m.pos)
     sun.color.setHex(m.sun)
-    sun.intensity = indoors ? m.power * 0.47 : m.power
+    sun.intensity = indoors ? m.power * 0.39 : m.power
     lamp.emissiveIntensity = m.lamps
     model.light(index)
     pool.opacity = m.lamps * 0.43
     lamps.forEach((p, i) => {
-      p.intensity = indoors && !index ? (model.daytime?.[i] ?? 0.38) : m.lamps * 2.38
+      const point = fixtures?.[i]
+      if (!point) {
+        p.intensity = 0
+        return
+      }
+      p.position.fromArray(point)
+      p.intensity = indoors && !index ? (model.daytime?.[i] ?? 0.234) : m.lamps * 1.83
     })
     redraw(true)
   }

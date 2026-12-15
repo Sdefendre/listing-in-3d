@@ -55,8 +55,10 @@ export class Occlusion {
           vec3 scale = gridScale;
           vec3 uvw = (site + gridOrigin) * scale;
           float nearAO = textureLod(coverage, uvw + n * scale * .105, 1.5).r;
+          float middle = textureLod(coverage, uvw + n * scale * .19, 2.35).r;
           float farAO = textureLod(coverage, uvw + n * scale * .32, 3.25).r;
-          outgoingLight *= max(.3, 1. - nearAO * .78 - farAO * .72);
+          outgoingLight *= mix(.76,1.,smoothstep(.0,.9,mod(site.y + .06,3.9)));
+          outgoingLight *= clamp(1. - nearAO * .71 - middle * .49 - farAO * .64, .23, 1.);
           #include <opaque_fragment>
         `,
           )

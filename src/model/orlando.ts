@@ -25,14 +25,14 @@ export const build: ModelBuilder = (world, redraw) => {
   return {
     lamps: [
       [1.53, 1.08, 4.19],
-      [0.37, 1.37, 4],
+      [0.37, 1.545, 4],
       [2.36, 0.965, -4.26],
       [1.58, 1.08, 2.03],
       [-3.83, 1.886, -2.1],
       [-0.23, 1.876, -2.31],
       [-3.44, 1.96, 5.5],
     ],
-    daytime: [0.07, 1.5, 0.08, 0.12, 1.08, 0.85, 0.04],
+    daytime: [0.07, 2.17, 0.08, 0.12, 1.83, 0.61, 0.04],
     windows: [
       [-4.67, 1.57, 2.85],
       [-4.67, 1.59, -2.39],
@@ -43,7 +43,7 @@ export const build: ModelBuilder = (world, redraw) => {
       [0.18, 1.77, -4.88],
     ],
     light(index) {
-      pane.emissiveIntensity = [1.26, 0.55, 0.025][index]
+      pane.emissiveIntensity = [2.3, 0.72, 0.025][index]
       gardenView.emissive.setScalar([0.85, 0.4, 0.008][index])
     },
     visibility(pose, place, lens) {

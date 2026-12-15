@@ -1,5 +1,6 @@
 import * as T from 'three'
-import { Kit, half, lamp, white, type Finish } from './kit'
+import { Kit, half, lamp, white, glass, type Finish } from './kit'
+import { textured, finish } from './surface'
 import { Occlusion } from './occlusion'
 import type { ModelBuilder } from './scene'
 
@@ -41,6 +42,7 @@ export class Level {
     height = 2.76,
     color: Finish = this.wallColor,
   ) {
+    if (typeof color === 'string') color = finish(color, 'plaster')
     const k = this.base.at(x, 0, z, angle),
       tall = this.high.at(x, 0, z, angle)
     function panel(mid: number, w: number, lo: number, hi: number) {
@@ -72,17 +74,22 @@ export class Level {
       const sill = bottom > .83 ? tall : k
       sill.box(white, center, bottom, 0, w, .05, .21)
       tall.box(white, center, (bottom + top) / 2, 0, .04, top - bottom, .12)
+      tall.box(glass, center, (bottom + top) / 2, .031, w, top - bottom, .007)
+      if (kind === 'sliding') {
+        for (const y of [.057, top - .058]) tall.box(white, center, y, 0, w, .058, .122)
+        for (const side of [-1, 1]) tall.box(white, center + side * .033, top / 2, .063, .025, top, .029)
+      }
       if (kind !== 'sliding') {
         tall.box(this.pane, center, (bottom + top) / 2, 0, w, top - bottom, .012)
         for (let y = bottom + .07; y < top; y += .074)
-          tall.box(white, center, y, .055, w, .025, .046).rotation.x = .3
+          tall.box(white, center, y, .065, w, .028, .052).rotation.x = .52
       }
     }
     panel((end + length / 2) / 2, length / 2 - end, 0, height)
     return tall
   }
   ceiling(x: number, z: number, w: number, d: number, y = 2.76) {
-    this.roof.box(white, x, y + .06, z, w, .12, d)
+    this.roof.box(finish('#fffbf6', 'plaster'), x, y + .06, z, w, .12, d)
     this.roof.tube(lamp, x, y - .034, z, .128, .05)
   }
 }
@@ -92,6 +99,7 @@ export function twoFloors(
   color: string,
   lamps: number[][],
   windows: number[][],
+  upper: { lamps: number[][]; windows: number[][] },
   furnish: (main: Level, upper: Level, sample: Sample) => void,
 ): ModelBuilder {
   return (world, redraw) => {
@@ -108,7 +116,7 @@ export function twoFloors(
       map.wrapS = map.wrapT = T.MirroredRepeatWrapping
       map.repeat.set(u, v)
       map.anisotropy = 4
-      const mat = new T.MeshStandardMaterial({ map, roughness: rough })
+      const mat = textured(new T.MeshStandardMaterial({ map, roughness: rough }), name, u, v)
       mat.color.setScalar(gain)
       cache.set(key, mat)
       return mat
@@ -150,10 +158,11 @@ export function twoFloors(
     return {
       lamps,
       windows,
+      upper,
       light(index) {
         sky.material.uniforms.horizon.value.setHex([0xd6efff, 0xffae72, 0x273c59][index])
         sky.material.uniforms.zenith.value.setHex([0x5797dd, 0x716594, 0x06152f][index])
-        pane.emissiveIntensity = [1.5, .7, .02][index]
+        pane.emissiveIntensity = [2.28, .91, .02][index]
       },
       visibility(_, place, eye, floor) {
         sky.visible = eye

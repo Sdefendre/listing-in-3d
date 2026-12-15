@@ -1,15 +1,19 @@
 import * as T from 'three'
+import { metal, finish as grain } from './surface'
 import type { Occlusion } from './occlusion'
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
 
 export type Finish = string | T.Material
-const plain = new T.MeshLambertMaterial({ vertexColors: true })
+const plain = new T.MeshStandardMaterial({ vertexColors: true, roughness: 0.74 })
 export const lamp = new T.MeshLambertMaterial({ color: 0xffefcf, emissive: 0xffc16c })
-export const glass = new T.MeshPhongMaterial({
+export const glass = new T.MeshStandardMaterial({
+  metalness: 0.32,
+  roughness: 0.094,
+  envMapIntensity: 1.28,
   color: 0xc9e5e1,
   transparent: true,
-  opacity: 0.1,
+  opacity: 0.168,
   depthWrite: false,
   side: T.DoubleSide,
 })
@@ -66,6 +70,8 @@ pool.map = texture((c) => {
 export class Kit {
   root = new T.Group()
   part(geo: T.BufferGeometry, finish: Finish, x: number, y: number, z: number) {
+    if (finish === steel) finish = metal
+    if (finish === oak || finish === walnut) finish = grain(finish, 'wood', 0.55)
     const mesh = new T.Mesh(geo, typeof finish === 'string' ? plain : finish)
     mesh.position.set(x, y, z)
     if (typeof finish === 'string') {
