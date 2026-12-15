@@ -17,9 +17,10 @@ function finish(name: string, u = 1, v = 1, roughness = .82, metalness = 0) {
 
 export const floor = finish('boards', 2, 2, .52)
 floor.map!.wrapS = floor.map!.wrapT = T.RepeatWrapping
-export const medallions = finish('quilt', 2, 2.8)
-export const ivory = finish('ivory', 1.2, 1.3)
+export const medallions = finish('quilt', 1.61, 1.96)
+export const ivory = finish('ivory', 1.15, 1.13)
 export const weave = finish('weave', 2, 2)
+weave.color.setScalar(1.39)
 export const cushion = finish('teal', 3, 3)
 export const stars = finish('tile', 1.6, 6, .42)
 export const rug = finish('rug', 3, 5)

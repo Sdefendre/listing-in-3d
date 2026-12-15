@@ -195,22 +195,22 @@ export function structure(occlusion: Occlusion) {
   exterior(north, .125, -4.8, 0, 9.45, [
     [-2.18, .961, 'rear'],
     [.06, .628],
-    [1.67, 1.07],
+    [1.64, .882],
   ])
   north.box(ink, -3.03, 1.82, -4.986, .244, .142, .184)
   north.box(lamp, -3.035, 1.74, -4.986, .194, .04, .119)
   for (const x of [-2.502, -1.61]) north.box(ink, x, 1.1, -4.887, .066, 2.228, .04)
   for (const y of [.262, 2.047]) north.box(ink, -2.06, y, -4.887, .874, .115, .041)
   frame(north, -3.5, 1.56, -4.68, 1.12, 1.13, mandala)
-  frame(north, 3.42, 1.61, -4.68, .52, .694, chairPrint)
+  frame(north, 3.42, 1.63, -4.68, .486, .645, chairPrint)
   exterior(south, .125, 4.8, Math.PI, 9.45, [
-    [-2.84, 1.26],
+    [-2.52, 1.56],
     [2.98, .482],
     [3.76, .933, 'front'],
   ])
   frame(south.at(-1.14, 1.73, 4.68, Math.PI), 0, 0, 0, 1.23, 1.08)
-  exterior(east, 4.85, 0, -half, 9.6, [[-3.18, 1.35]])
-  frame(east.at(4.72, 1.48, -1.42, -half), 0, 0, 0, 1.02, .873, landscape)
+  exterior(east, 4.85, 0, -half, 9.6, [[-3.39, 1.175]])
+  frame(east.at(4.72, 1.48, -.837, -half), 0, 0, 0, 1.02, .873, landscape)
   exterior(west, -4.6, 0, half, 9.6, [
     [-2.85, 2.4],
     [2.56, 1.15],
@@ -229,12 +229,17 @@ export function structure(occlusion: Occlusion) {
   tv.box(timber, .565, 2.398, .702, .97, .384, .12)
   for (const x of [-4.035, -2.1, .1]) tv.box(white, x, 1.106, .686, .053, 2.212, .198)
   tv.box(white, -3.06, 2.18, .686, 1.97, .052, .198)
-  wall(divider.at(1.05, 0, 0, half), -4.8, -.63)
+  wall(divider.at(1.05, 0, 0, half), -4.8, -.91)
+  const bedroomDoor = divider.at(1.05, 0, .454, half)
+  wall(bedroomDoor, -.456, .456, 2.2)
+  bedroomDoor.box(white, 0, 1.1, 0, .91, 2.2, .085)
+  for (const y of [.577, 1.61]) bedroomDoor.box('#edece6', 0, y, .044, .71, .872, .022)
+  bedroomDoor.ball(steel, -.362, 1, .084, .031)
   wall(divider.at(1.05, 0, 0, half), 1.66, 4.8)
-  frame(divider.at(1.17, 1.47, -4.13, half), 0, 0, 0, .62, .41, seascape)
-  const picture = divider.at(1.17, 1.61, 2.68, half)
-  picture.box(ink, 0, 0, 0, 1.22, .794, .042)
-  picture.box(horses, 0, 0, .026, 1.164, .746, .016)
+  frame(divider.at(1.17, 1.52, -3.931, half), 0, 0, 0, .62, .41, seascape)
+  const picture = divider.at(1.17, 1.72, 3.11, half)
+  picture.box(ink, 0, 0, 0, 1.024, .771, .042)
+  picture.box(horses, 0, 0, .026, .983, .731, .016)
   wall(closet.at(0, 0, 0), 1.05, 4.85)
   wall(hall.at(-.65, 0, 0, half), -.65, 4.8)
   const washer = new Kit()

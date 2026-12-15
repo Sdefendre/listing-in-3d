@@ -1,3 +1,4 @@
+import * as T from 'three'
 import { Kit, type Finish, glass, half, ink, lamp, oak, pool, steel, walnut, white } from './kit'
 import { appliances, tabletop, splash, marble, screen, stainless, cushion, darkWood, ivory, medallions, print, timber, weave, wood } from './patterns'
 
@@ -9,20 +10,6 @@ export function frame(k: Kit, x: number, y: number, z: number, w: number, h: num
 function legs(k: Kit, w: number, h: number, d: number, r = .024, color = ink) {
   for (const i of [-1, 1])
     for (const j of [-1, 1]) k.tube(color, (i * w) / 2, h / 2, (j * d) / 2, r, h, r * .82, 8)
-}
-export function lampTable(k: Kit, dark = false) {
-  const base = dark ? ink : oak
-  k.shade(0, 0, .97, .96)
-  legs(k, .39, .18, .4)
-  k.box(base, 0, .37, 0, .5, .46, .49, .02)
-  for (const y of [.27, .48]) {
-    k.box(dark ? '#383638' : '#c3865b', 0, y, .252, .46, .193, .018)
-    k.ball(dark ? steel : ink, 0, y, .28, .029)
-  }
-  k.tube(ink, 0, .625, 0, .106, .046, .13)
-  k.tube(ink, 0, .83, 0, .022, .38)
-  k.tube(lamp, 0, 1.11, 0, .145, .26, .19, 24)
-  k.shade(0, 0, 1.8, 1.8, .025, pool)
 }
 export function living(k: Kit) {
   // Sofa and console face the TV wall. Positive local Z is the seat front.
@@ -69,15 +56,15 @@ export function living(k: Kit) {
   table.box(darkWood, 0, .421, 0, 1.4, .226, .82, .012)
   table.box(darkWood, 0, .54, 0, 1.413, .027, .837, .006)
   table.box(ink, .44, .575, -.18, .075, .04, .19, .016).rotation.y = .26
-  const console = k.at(-4.295, 0, 2.77, half)
+  const console = k.at(-4.295, 0, 2.9, half)
   console.shade(0, 0, 2.44, .82)
   legs(console, 1.72, .76, .31)
   console.box(wood, 0, .75, 0, 1.96, .13, .43, .02)
-  console.tube('#ebceab', .36, .887, 0, .17, .14, .08)
+  console.tube('#ebceab', -.49, .887, 0, .17, .14, .08)
   for (let j = 0; j < 6; j++)
     console.ball(
       j % 2 ? '#fff4d8' : '#ad7959',
-      .36 + .09 * Math.sin(j),
+      -.49 + .09 * Math.sin(j),
       .967,
       .085 * Math.cos(j),
       .052,
@@ -196,52 +183,100 @@ export function kitchen(k: Kit) {
 }
 
 export function firstBedroom(k: Kit) {
-  const b = k.at(3.4, 0, -4.63)
-  bed(b, true)
-  const desk = k.at(1.72, 0, -4.33)
+  bed(k.at(3.44, 0, -4.63), true)
+  const desk = k.at(1.68, 0, -4.33)
   desk.shade(0, 0, 1.85, 1.67)
-  legs(desk, 1, .74, .508)
-  desk.box(white, 0, .74, 0, 1.04, .11, .652, .02)
-  desk.box('#ded9cb', 0, .67, 0, .99, .039, .587)
-  desk.tube(ink, -.39, .823, 0, .11, .052)
-  desk.beam(steel, [-.39, .83, 0], [-.39, 1.33, 0], .019)
-  desk.beam(steel, [-.39, 1.33, 0], [.028, 1.22, .035], .019)
-  desk.tube(white, .042, 1.17, .041, .061, .149, .128).rotation.z = .35
-  const seat = desk.at(.013, 0, .574)
-  seat.tube(steel, 0, .278, 0, .043, .471)
+  for (const side of [-1, 1]) {
+    for (const end of [-1, 1])
+      for (const spread of [-1, 1])
+        desk.beam('#492c1d', [side * .46, .012, end * .235], [side * .384, .646, end * .18 + spread * .06], .007)
+    desk.box(white, side * .46, .71, 0, .024, .118, .567)
+    desk.box(white, 0, .71 + side * .058, 0, .943, .021, .573)
+  }
+  desk.box('#cac7b7', 0, .71, -.273, .934, .104, .018)
+  desk.tube(ink, -.28, .797, 0, .109, .037)
+  desk.beam(steel, [-.28, .81, 0], [-.25, 1.36, 0], .009)
+  desk.beam(steel, [-.25, 1.36, 0], [.144, 1.26, .05], .008)
+  desk.ball(ink, -.25, 1.36, 0, .019)
+  desk.tube(white, .126, 1.19, .054, .036, .137, .079).rotation.z = -.49
+  const seat = desk.at(.035, 0, .476, -.074)
+  seat.tube(stainless, 0, .278, 0, .027, .405)
   for (let i = 0; i < 5; i++) {
     const caster = seat.at(0, 0, 0, (i * 2 * Math.PI) / 5)
-    caster.beam(steel, [0, .14, 0], [.27, .08, 0], .019)
-    caster.ball(ink, .27, .063, 0, .05)
+    caster.beam(stainless, [0, .14, 0], [.225, .075, 0], .012)
+    caster.ball(ink, .225, .047, 0, .031, .034, .026)
   }
-  seat.box(walnut, 0, .49, 0, .49, .088, .453, .042)
-  seat.box(oak, 0, .686, .19, .49, .423, .081, .039).rotation.x = .108
+  seat.box(wood, 0, .447, 0, .398, .048, .359, .022)
+  seat.box(wood, 0, .624, .157, .423, .381, .068, .033).rotation.x = .108
   const chair = k.at(4.42, 0, -.564, -half - .322)
   legs(chair, .37, .45, .34, .023, oak)
   chair.tube(oak, 0, .461, 0, .254, .05)
   for (let i = -2; i <= 2; i++) chair.tube(oak, .096 * i, .74, -.155, .015, .521)
   chair.box(oak, 0, .98, -.15, .521, .066, .048, .02)
 }
+
 export function secondBedroom(k: Kit) {
-  bed(k.at(1.16, 0, 2.68, half), false)
-  k.box('#e6e2d8', 3.59, 1.13, .379, 2.35, 2.26, .57)
+  bed(k.at(1.16, 0, 3.11, half), false)
+  k.box('#e6e2d8', 3.41, 1.13, .44, 2.7, 2.26, .706)
   for (let i = 0; i < 4; i++) {
-    const x = 2.72 + i * .573
-    k.box(white, x, 1.14, .68, .56, 2.24, .05)
-    for (const y of [.644, 1.64]) k.box('#f3efe6', x, y, .713, .44, .865, .019)
-    if (i === 1 || i === 2) k.ball(ink, x + (i === 1 ? .21 : -.21), .97, .741, .028)
+    const x = 2.4 + i * .672
+    k.box(white, x, 1.14, .837, .662, 2.24, .05)
+    for (const y of [.644, 1.64]) k.box('#f3efe6', x, y, .871, .529, .865, .019)
+    if (i === 1 || i === 2) k.ball(white, x + (i === 1 ? .271 : -.271), .97, .901, .028)
   }
 }
+
+// Keep a single UV sheet over the top and all three drops. The surplus
+// length falls into deeper folds where two edges meet.
+function cover(k: Kit, gold: boolean) {
+  const cloth = new T.PlaneGeometry(2.35, 2.41, 80, 80)
+  const p = cloth.attributes.position
+  for (let i = 0; i < p.count; i++) {
+    const u = p.getX(i), v = 1.468 - p.getY(i)
+    const side = Math.max(0, Math.abs(u) - .715)
+    const foot = Math.max(0, v - 2.14)
+    const excess = Math.hypot(side, foot)
+    const fold = .014 * Math.sin(34 * u + 9 * v) + .012 * Math.cos(24 * v - 4 * u)
+    const wave = (.12 + excess * 1.25) * fold
+    const turn = (distance: number) => .137 * Math.tanh(distance / .137)
+    const x = u - Math.sign(u) * (side - turn(side)) + wave * side * 3
+    const z = v - foot + turn(foot) + wave * foot * 3
+    const y = .728 - (excess - turn(excess)) + wave + .016 * Math.cos(8 * u + 3 * v)
+    p.setXYZ(i, x, y, z)
+  }
+  cloth.computeVertexNormals()
+  k.root.add(new T.Mesh(cloth, gold ? medallions : ivory))
+}
+
 function bed(k: Kit, gold: boolean) {
   k.shade(0, 1.15, 3.34, 3.98)
-  k.box(gold ? '#716b60' : '#ded8c9', 0, .59, .071, 1.65, 1.13, .127, .044)
-  k.box('#ad9b84', 0, .236, 1.15, 1.55, .386, 2.17, .048)
-  k.box(white, 0, .524, 1.15, 1.62, .27, 2.17, .11)
-  const fabric = gold ? medallions : ivory
-  k.box(fabric, 0, .56, 1.45, 1.73, .316, 1.74, .109)
-  k.box(fabric, 0, .723, .69, 1.73, .117, .257, .05)
+  k.box(gold ? '#625f57' : '#deddd4', 0, .58, .071, 1.65, 1.13, .127, .023)
+  k.box(gold ? '#776d59' : '#d8d5c7', 0, .236, 1.15, 1.55, .386, 2.17, .038)
+  k.box(white, 0, .523, 1.15, 1.61, .296, 2.15, .092)
+  cover(k, gold)
   for (const side of [-1, 1]) {
-    k.box(weave, side * .383, .8, .383, .741, .438, .334, .126).rotation.x = -.376
-    if (!gold || side > 0) lampTable(k.at(side * 1.13, 0, .35), !gold)
+    const pillow = k.box(weave, side * .367, .93, .353, .713, .448, .201, .077)
+    pillow.rotation.set(-.317, .056 * side, .032 * side)
+    const end = k.at(side * 1.08, 0, .371)
+    end.shade(0, 0, .896)
+    if (gold && side > 0) {
+      legs(end, .39, .543, .39, .019, walnut)
+      end.box(wood, 0, .494, 0, .458, .182, .437, .009)
+      end.ball(ink, 0, .494, .228, .016)
+      for (const y of [.119, .291]) end.box(walnut, 0, y, .19, .39, .021, .022)
+    } else {
+      end.box(gold ? wood : '#151415', 0, .317, 0, .451, .569, .473, .012)
+      end.box(gold ? wood : ink, 0, .608, 0, .47, .026, .484)
+      end.tube(gold ? oak : white, 0, .634, 0, .079, .031)
+      if (gold) {
+        end.tube(oak, 0, .763, 0, .017, .282)
+        end.tube(lamp, 0, .917, 0, .064, .169, .096, 24)
+      } else {
+        end.beam(steel, [0, .63, 0], [0, .87, -.024], .008)
+        end.beam(steel, [0, .87, -.024], [side * .029, 1.024, 0], .008)
+        end.tube(white, -.013 * side, 1.029, .031, .038, .098, .067).rotation.set(-1.21, 0, -.64 * side)
+      }
+      end.shade(0, 0, 1.8, 1.8, .025, pool)
+    }
   }
 }
