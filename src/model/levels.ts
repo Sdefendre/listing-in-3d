@@ -12,7 +12,11 @@ export type Sample = (
   rough?: number,
   gain?: number,
 ) => T.MeshStandardMaterial
-type Opening = [center: number, width: number, kind: 'door' | 'window' | 'sliding' | 'open' | 'high']
+type Opening = [
+  center: number,
+  width: number,
+  kind: 'door' | 'window' | 'sliding' | 'open' | 'high' | 'picture',
+]
 
 // The same model supplies the floor cutaway and the perspective cameras.
 // A separate batch holds the part above the cut line, including the ceiling.
@@ -80,7 +84,11 @@ export class Level {
         for (const y of [.057, top - .058]) tall.box(white, center, y, 0, w, .058, .122)
         for (const side of [-1, 1]) tall.box(white, center + side * .033, top / 2, .063, .025, top, .029)
       }
-      if (kind !== 'sliding') {
+      if (kind === 'picture') {
+        tall.box(this.pane, center, 1.416, 0, w, 1.614, .012)
+        for (let i = -3; i <= 3; i++) tall.box(white, center + (w * i) / 8, 1.414, .061, .021, 1.59, .04)
+        for (let j = 0; j < 4; j++) tall.box(white, center, .63 + j * .407, .061, w, .022, .037)
+      } else if (kind !== 'sliding') {
         tall.box(this.pane, center, (bottom + top) / 2, 0, w, top - bottom, .012)
         for (let y = bottom + .07; y < top; y += .074)
           tall.box(white, center, y, .065, w, .028, .052).rotation.x = .52
@@ -142,6 +150,7 @@ export function twoFloors(
     })
     return {
       lamps,
+      daytime: lamps.map(() => .645),
       windows,
       upper,
       light(index) {

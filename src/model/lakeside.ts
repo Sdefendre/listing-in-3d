@@ -6,6 +6,8 @@ import {
   cabinets,
   chest,
   gold,
+  glassTop,
+  brass,
   lampStand,
   legs,
   nightstands,
@@ -26,7 +28,7 @@ import { poolside } from './poolside'
 
 function living(l: Level, s: Sample) {
   const k = l.base
-  l.floor(s('carpet', 7, 7, .97, 2.25), 0, -2.25, 6, 5.5)
+  l.floor(s('carpet', 7, 7, .97, 3.25), 0, -2.25, 6, 5.5)
   l.wall(
     0,
     -5,
@@ -41,6 +43,7 @@ function living(l: Level, s: Sample) {
   l.ceiling(0, -2.25, 6, 5.5, 3.44)
   for (const side of [-1, 1]) l.high.box(white, 3 * side, 3.088, -2.25, .14, .79, 5.5)
   l.high.box(white, 0, 3.088, .5, 6, .79, .14)
+  l.high.tube(white, 0, 3.21, -2.25, .031, .442)
   l.high.box(white, 0, 3.1, -2.25, 1.35, .038, .168)
   l.high.box(white, 0, 3.1, -2.25, .168, .038, 1.35)
   l.high.ball(lamp, 0, 3.02, -2.25, .133)
@@ -50,15 +53,37 @@ function living(l: Level, s: Sample) {
   sofa(k.at(-1.31, 0, -.642, Math.PI - .34), 1.13, s('palm', 3, 3), cream, 1)
   pillow(k, .74, .734, -4.29, .58, .31, s('palm'))
   const tv = k.at(-2.63, 0, -2.577, half)
-  chest(tv, 1.95, .468, .49, 1)
+  tv.box(white, 0, .027, 0, 1.94, .054, .467)
+  tv.box(white, 0, .491, 0, 1.957, .046, .484)
+  tv.box('#a7a19b', 0, .261, -.221, 1.92, .436, .036)
+  for (const x of [-.944, -.318, .318, .944]) tv.box(white, x, .249, 0, .031, .45, .466)
+  for (const x of [-.63, 0, .63]) {
+    tv.box(white, x, .152, .005, .598, .198, .459, .009)
+    tv.box(gold, x, .154, .253, .063, .009, .037)
+    tv.box(white, x, .261, 0, .621, .024, .467)
+  }
+  tv.box(ink, 0, .314, .045, .447, .064, .274)
+  for (const x of [-.49, .49]) tv.beam(ink, [x, .582, .024], [x * 1.18, .51, .171], .013)
   tv.box(ink, 0, .962, .046, 1.531, .854, .066, .02)
   art(l.high.at(-2.9, 0, -2.577, half), s('trees'), 0, 1.967, 0, .766, .824, gold)
   art(l.high, s('fruit'), .45, 1.81, -4.89, .696, .991, white)
   const coffee = k.at(.19, 0, -2.28, -half)
-  legs(coffee, 1.39, .68, .48, '#88522f')
+  for (const sign of [-1, 1]) {
+    for (const z of [-.303, .303]) {
+      const leg = coffee.at(sign * .569, 0, z)
+      leg.beam('#824c31', [sign * .118, 0, 0], [0, .241, 0], .016, .028)
+      leg.beam('#824c31', [0, .241, 0], [sign * .087, .489, 0], .028, .016)
+    }
+    coffee.box(brass, 0, .447, sign * .303, 1.301, .032, .022)
+    coffee.box(brass, sign * .649, .447, 0, .022, .032, .62)
+  }
   glass.opacity = .094
-  coffee.box(glass, 0, .497, 0, 1.524, .058, .867, .027)
-  for (const x of [-.396, .396]) coffee.ball(gold, x, .558, 0, .156, .059, .076)
+  coffee.box(glassTop(), 0, .497, 0, 1.524, .058, .867, .027)
+  for (const x of [-.396, .396]) {
+    coffee.tube(brass, x, .546, 0, .139, .036, .089, 24)
+    for (let i = 0; i < 6; i++)
+      coffee.at(x, .581, 0, i * 1.047).ball(gold, .091, 0, 0, .078, .022, .031).rotation.z = .35
+  }
   chest(k.at(2.41, 0, -4.36), .64, .539, .592, 1)
   lampStand(k.at(2.41, .57, -4.36))
   k.tube(ink, -2.63, .675, -4.37, .017, 1.35)
@@ -72,23 +97,35 @@ function kitchen(l: Level, s: Sample) {
   l.high.box(white, 3, 3.06, -1.85, .14, .76, 6.55)
   l.wall(3, 1.78, 2.56, -half)
   l.wall(3, 4.54, 2.92, -half, [[.24, 1.27, 'open']])
-  l.wall(.5, 6, 5, Math.PI, [[.63, 2.76, 'window']])
+  l.wall(.5, 6, 5, Math.PI, [[.63, 2.76, 'picture']])
+  for (const x of [1.51, 2.537])
+    art(l.high.at(x, 0, 5.898, Math.PI), s('trees'), 0, 1.613, 0, .41, .543, gold)
   const run = k.at(2.597, 0, 1.83, -half)
   cabinets(run.at(-.417, 0, 0), 3, '#a4866d')
   run.box(white, .835, .984, 0, .753, 1.968, .676, .017)
   run.face(s('fridge'), .835, .982, .341, .751, 1.933)
-  run.face(s('micro'), -.414, 1.77, .113, .572, .328)
   run.face(s('range'), -.414, .47, .344, .632, .904)
   for (const x of [-.588, -.239]) run.tube(ink, x, .948, 0, .112, .014)
   cabinets(k.at(2.597, 0, 3.114, -half), 1, '#af967a')
   run.box('#363333', -.95, 1.074, .04, .241, .26, .237, .04)
   plant(run.at(-.847, 2.37, -.087), .42)
+  run.box(white, -.41, 1.749, .071, .636, .395, .248)
+  run.face(s('micro'), -.41, 1.749, .197, .612, .342)
+  run.box(white, -.414, .63, .391, .571, .032, .061)
+  for (const x of [.03, .167, .313]) {
+    run.tube('#995e40', x, 1.094, .136, .038, .307)
+    run.tube(ink, x, 1.256, .136, .03, .032)
+  }
+  for (const y of [.679, 1.492]) run.box(white, .512, y, .372, .03, .472, .046)
+  plant(run.at(.231, 2.357, 0), .32)
   cabinets(k.at(.854, 0, .777), 5, '#ad947e', false)
   sink(k.at(.835, 0, .754))
   stools(k.at(.537, 0, .101, Math.PI), 3)
   cabinets(k.at(-.919, 0, 1.68, half), 4, '#b09680', false)
   stools(k.at(-1.568, 0, 2.038, half), 2)
-  table(k.at(.21, 0, 4.654), glass, 6, false, true)
+  table(k.at(.21, 0, 4.654), 6, false, true)
+  for (const z of [4.35, 5.243])
+    art(l.high.at(2.885, 0, z, -half), s('fruit'), 0, 1.562, 0, .391, .561, gold)
   l.roof.tube(gold, .21, 2.49, 4.654, .027, .51)
   for (let i = 0; i < 6; i++) {
     const arm = l.roof.at(.21, 2.26, 4.654, (i * Math.PI) / 3)
@@ -252,12 +289,22 @@ export const build = twoFloors(
       }
     // Return wall and shower channel seen in the vanity mirror.
     l.high.box(glass, 6.51, 1.09, 1.782, .84, 2.18, .021)
-    for (const x of [6.09,6.83]) l.high.box('#868882',x,1.09,1.776,.029,2.18,.027)
-    towel(l.high.at(6.851,1.61,1.19,-half))
+    for (const x of [6.09, 6.83]) l.high.box('#868882', x, 1.09, 1.776, .029, 2.18, .027)
+    towel(l.high.at(6.851, 1.61, 1.19, -half))
     vanity(k.at(6.104, 0, -.078), 1.422)
     shower(k.at(4.549, 0, .445, half))
     room(l, -4.5, 3.25, 5, 5.5, s('wood', 5, 5))
     arcade(k.at(-6.247, 0, .972), s)
+    for (let i = 0; i < 4; i++)
+      k.beam(
+        i % 2 ? ink : gold,
+        [-4.19 + i * .093, .03, .748],
+        [-4.04 + i * .093, 1.485, .638],
+        .018,
+        .008,
+      )
+    l.high.box(ink, -5.02, 1.447, .604, .891, .032, .051)
+    for (let i = 0; i < 5; i++) l.high.box(ink, -5.39 + .18 * i, 1.381, .633, .015, .133, .025)
     hockey(k.at(-4.358, 0, 1.955), s)
     hoops(k.at(-2.75, 0, .74))
     billiards(k.at(-4.5, 0, 4.48))

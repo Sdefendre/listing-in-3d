@@ -27,17 +27,27 @@ export function legs(k: Kit, w: number, d: number, h: number, f: Finish = ink, r
 export function plant(k: Kit, s = 1) {
   k.root.scale.setScalar(s)
   k.tube(white, 0, .15, 0, .19, .3, .13)
-  for (let i = 0; i < 10; i++) {
+  k.tube('#4b372b', 0, .302, 0, .177, .012)
+  k.ring(white, 0, .303, 0, .182, .012).rotation.x = half
+  for (let i = 0; i < 16; i++) {
     const leaf = k.at(0, .28, 0, i * 2.4)
-    leaf.ball(
-      ['#467450', '#6f9949', '#2c5833'][i % 3],
-      .12,
-      .18 + i * .013,
-      0,
-      .078,
-      .31,
-      .038,
-    ).rotation.z = -.87 + i * .064
+    const blade = new T.PlaneGeometry(1, 1, 2, 6)
+    const p = blade.attributes.position
+    for (let j = 0; j < p.count; j++) {
+      const t = p.getY(j) + .5,
+        u = p.getX(j)
+      p.setXYZ(
+        j,
+        t * (.428 - .02 * i),
+        t * (.48 + i * .018) - .266 * t * t - .036 * Math.abs(u),
+        .144 * u * Math.sin(t * 3.13),
+      )
+    }
+    blade.computeVertexNormals()
+    blade.name = 'drape'
+    const color = finish(['#467450', '#799e48', '#325b32'][i % 3], 'grass', .68)
+    color.side = T.DoubleSide
+    leaf.part(blade, color, 0, 0, 0)
   }
 }
 export function lampStand(k: Kit, square = false) {
@@ -126,33 +136,135 @@ export function sofa(k: Kit, w: number, color: Finish, accent: Finish, seats = 3
     pillow(k, s * (w / 2 - .435), .704, -.068, .392, .384, accent, -s * .18)
   }
 }
-export function table(k: Kit, f: Finish, chairs = 6, round = false, light = false) {
-  const seat = light ? white : '#ae5e36'
-  if (round) {
-    k.tube(glass, 0, .77, 0, .735, .055, .735, 48)
-    for (let i = 0; i < 3; i++)
-      k.at(0, 0, 0, 2.094 * i).box(oak, 0, .37, 0, .104, .99, .087).rotation.z = .77
+export function glassTop() {
+  const top = glass.clone()
+  top.opacity = .39
+  top.color.set('#92b8b5')
+  top.envMapIntensity = .72
+  return top
+}
+
+export function vase(k: Kit, flowers = false) {
+  k.tube(flowers ? '#69513f' : '#c4ad91', 0, .129, 0, .074, .254, .112, 24)
+  k.ring(brass, 0, .254, 0, .071, .006).rotation.x = half
+  for (let i = 0; i < 13; i++) {
+    const sprig = k.at(0, .212, 0, i * 2.4)
+    const x = .086 + .057 * Math.sin(i * 9),
+      y = .16 + .064 * Math.sin(i * 7.6)
+    sprig.beam(flowers ? '#627337' : '#af8545', [0, 0, 0], [x, y, 0], .004)
+    if (flowers) {
+      sprig.ball('#536b34', x * .87, y * .61, 0, .079, .026, .036).rotation.z = .35
+      for (let j = 0; j < 5; j++)
+        sprig
+          .at(x, y, 0, j * 1.257)
+          .ball(['#e29179', '#f5ceb9', '#faf0dc'][i % 3], .032, 0, 0, .035, .036, .025)
+    } else {
+      const head = sprig.at(x, y, 0)
+      head.root.rotation.z = -x * 4
+      for (let j = 0; j < 6; j++) {
+        const side = j % 2 ? -1 : 1
+        head.ball(
+          i % 2 ? '#d8bb8b' : '#e6ca9a',
+          .013 * side,
+          .013 + j * .026,
+          0,
+          .013,
+          .083,
+          .012,
+          0,
+        ).rotation.z = -side * .24
+      }
+    }
+  }
+}
+
+function diningChair(k: Kit, round: boolean, light: boolean, end: boolean) {
+  const frame = light ? white : oak
+  for (const x of [-1, 1])
+    for (const z of [-1, 1])
+      k.beam(round ? oak : frame, [x * .219, 0, z * .206], [x * .16, .449, z * .163], .018, .032)
+  k.shade(0, 0, .76, .77)
+  const upholstered = !light && end
+  const fabric = cloth(light ? white : '#dfc8af')
+  k.box(upholstered || light ? fabric : oak, 0, .456, 0, .461, .078, .464, .035)
+  if (upholstered) {
+    k.box(fabric, 0, .755, -.244, .498, .643, .11, .051).rotation.x = -.153
+    for (const x of [-.211, .211])
+      k.box(fabric, x, .661, -.158, .069, .39, .175, .032).rotation.x = -.16
+  } else if (round) {
+    const shell = new T.BoxGeometry(.443, .414, .032, 12, 6, 1)
+    const p = shell.attributes.position
+    for (let i = 0; i < p.count; i++) {
+      const u = p.getX(i) / .222,
+        v = p.getY(i) / .207
+      p.setXYZ(i, u * (.206 - .016 * v), .203 * v - .029 * u * u, p.getZ(i) + u * u * .117 - .066 * v)
+    }
+    shell.computeVertexNormals()
+    k.part(shell, white, 0, .664, -.187)
+  } else if (light) {
+    const arc = Array.from({ length: 17 }, (_, i) => {
+      const a = (i * Math.PI) / 16
+      return new T.Vector3(Math.cos(a) * .238, .664 + Math.sin(a) * .363, -.246)
+    })
+    k.part(new T.TubeGeometry(new T.CatmullRomCurve3(arc), 20, .022, 6), white, 0, 0, 0)
+    for (const sign of [-1, 1])
+      k.beam(white, [sign * .191, .467, -.177], [sign * .238, .664, -.246], .022)
+    for (let i = 2; i < 16; i += 2)
+      k.beam(white, [.109 * Math.cos(i * .196), .49, -.197], arc[i].toArray(), .013)
   } else {
-    legs(k, 1.72, .777, .737, seat, .06)
-    k.box(f, 0, .77, 0, 2.018, .08, 1.02, .036)
+    for (const sign of [-1, 1]) {
+      k.beam(oak, [sign * .191, .444, -.17], [sign * .191, 1.044, -.242], .026)
+      k.box(oak, 0, .832 + sign * .187, -.217 - sign * .021, .413, .062, .051, .012)
+    }
+    for (let j = -3; j <= 3; j++) {
+      k.beam('#ac7147', [j * .047, .663, -.201], [j * .047, .997, -.237], .01)
+      k.beam('#975330', [-.172, .818 + j * .042, -.218], [.172, .818 + j * .042, -.218], .009)
+    }
+  }
+}
+
+export function table(k: Kit, chairs = 6, round = false, light = false) {
+  if (round) {
+    k.tube(glassTop(), 0, .787, 0, .735, .026, .735, 52)
+    k.ring('#82a39c', 0, .789, 0, .733, .008).rotation.x = half
+    for (let i = 0; i < 3; i++)
+      k.at(0, 0, 0, 2.094 * i).box(oak, 0, .389, 0, .104, .99, .087).rotation.z = .77
+  } else {
+    legs(k, 1.72, .777, .773, light ? brass : oak, .039)
+    k.box(light ? glassTop() : finish('#b9a18a', 'wood', .32), 0, .783, 0, 2.18, .052, 1.09, .019)
+    if (!light) {
+      k.tube(metal, .003, .85, .307, .123, .063, .051)
+      for (let j = 0; j < 12; j++) k.at(.003, .868, .307, j * .524).ring(brass, .085, 0, 0, .042, .004)
+      vase(k.at(.678, .813, 0))
+    }
+    for (const side of [-1, 1]) {
+      k.box(light ? '#789a92' : oak, 0, .781, side * .539, 2.157, .018, .014)
+      k.box(light ? '#789a92' : oak, side * 1.075, .781, 0, .013, .018, 1.077)
+    }
   }
   for (let i = 0; i < chairs; i++) {
-    const chair =
+    const setting =
       i < 4 && !round
-        ? k.at(((i % 2) - .5) * .91, 0, i < 2 ? -.726 : .726, i < 2 ? 0 : Math.PI)
-        : k.at(0, 0, 0, (round ? i : i * 2 + 1) * half).at(0, 0, round ? -.875 : -1.19)
-    legs(chair, .352, .33, .446, oak)
-    chair.box(seat, 0, .46, 0, .449, .077, .461, .036)
-    chair.box(seat, 0, .707, -.19, .45, .51, .077, .037).rotation.x = -.114
-    chair.tube('#c3a47a', 0, .817, .432, .181, .014)
-    chair.tube(white, 0, .834, .432, .133, .019, .104)
+        ? k.at(((i % 2) - .5) * .924, 0, i < 2 ? -.733 : .733, i < 2 ? 0 : Math.PI)
+        : k.at(0, 0, 0, (round ? i : i * 2 + 1) * half).at(0, 0, round ? -.872 : -1.231)
+    diningChair(setting, round, light, i >= 4)
+    if (!light) continue
+    const plate = setting.at(0, .814, round ? .394 : .381)
+    plate.tube('#c3a47a', 0, 0, 0, .194, .009, .194, 36)
+    plate.tube(white, 0, .018, 0, .145, .024, .108, 32)
+    plate.ring(brass, 0, .03, 0, .14, .004).rotation.x = half
+    plate.box(cloth(round ? '#e0cab6' : '#c48775'), 0, .05, 0, .189, .037, .086, .017).rotation.y = .29
+    plate.ring(brass, 0, .05, 0, .038, .006).rotation.y = half
+    for (const sign of [-1, 1]) plate.box(brass, .16 * sign, .017, 0, .013, .009, .183)
+    if (!round) {
+      const goblet = plate.at(-.157, 0, .162)
+      goblet.tube(brass, 0, .01, 0, .041, .008)
+      goblet.tube(brass, 0, .052, 0, .008, .084)
+      goblet.tube('#ab571c', 0, .148, 0, .053, .122, .039, 24)
+      goblet.ring(gold, 0, .21, 0, .053, .003).rotation.x = half
+    }
   }
-  k.tube('#94836a', 0, .982, 0, .065, .35, .106)
-  for (let i = 0; i < 9; i++)
-    k
-      .at(0, 1.12, 0, i * 2.4)
-      .ball(light ? '#e7bb88' : '#eab4a3', .086, .124 + i * .013, 0, .041, .161, .049).rotation.z =
-      -.45
+  vase(k.at(0, .816, 0), light && !round)
 }
 export function cabinets(k: Kit, n: number, top: Finish, upper = true) {
   k.box('#b6aca1', 0, .425, 0, n * .586, .85, .596)
@@ -163,7 +275,10 @@ export function cabinets(k: Kit, n: number, top: Finish, upper = true) {
       const d = y > 1 ? .356 : .61
       k.box(white, x, y, (d - .61) / 2, .579, .775, d, .015)
       k.box('#f4f0e8', x, y, d - .297, .478, .675, .022)
-      k.box(steel, x + .224, y + (y > 1 ? -.256 : .256), d - .268, .027, .158, .039, .01)
+      const handle = k.at(x + .219, y + (y > 1 ? -.236 : .236), d - .267)
+      for (const dy of [-.059, .059]) handle.box(metal, 0, dy, 0, .014, .013, .048)
+      handle.tube(metal, 0, 0, .027, .01, .166)
+      for (const side of [-1, 1]) k.box(white, x + side * .244, y, d - .286, .027, .721, .017)
     }
   }
 }
@@ -171,7 +286,11 @@ export function sink(k: Kit) {
   k.box(metal, 0, .94, 0, .59, .018, .411, .009)
   k.box('#777b7c', 0, .951, 0, .516, .009, .334)
   k.tube(metal, 0, 1.071, -.237, .021, .28)
-  k.ring(metal, 0, 1.196, -.127, .111, .018).rotation.y = half
+  const arc = new T.TorusGeometry(.111, .017, 8, 24, Math.PI)
+  k.part(arc, metal, 0, 1.203, -.127).rotation.y = half
+  k.tube(metal, 0, 1.164, -.016, .022, .089)
+  k.tube(metal, .116, 1.002, -.221, .023, .125)
+  k.box(metal, .153, 1.067, -.219, .113, .017, .022)
 }
 export function stools(k: Kit, n: number) {
   for (let i = 0; i < n; i++) {

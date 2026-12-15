@@ -170,12 +170,16 @@ export function poolside(l: Level, s: Sample, lake: boolean) {
     }
     palm(k.at(5.91, 0, -11.38), 2.66)
     lounger(k.at(3.75, 0, -6.474, -.15), true)
-    shell.box('#71afcb', 0, 1.54, -5.091, 14, 3.08, .064)
+    const stucco = finish('#78b9d8', 'plaster')
+    shell.box(stucco, -5.562, 1.54, -5.09, 2.876, 3.08, .064)
+    shell.box(stucco, .022, 1.54, -5.091, 6.39, 3.08, .064)
+    shell.box(stucco, 5.968, 1.54, -5.09, 2.064, 3.08, .064)
+    shell.box(stucco, 0, 2.7, -5.091, 14, .748, .064)
     shell.box('#71afcb', 0, 3.94, -5.086, 6.37, 1.739, .073)
     shell.box(white, 0, 4.83, -5.2, 6.555, .142, .322)
     shell.box(white, 0, 3.08, -5.196, 14.06, .142, .322)
-    shell.box(white, -3.04, 1.17, -5.172, 1.06, 2.316, .088)
-    shell.box('#466a7e', -3.04, 1.19, -5.229, .88, 2.07, .036)
+    shell.box(white, -3.13, 1.17, -5.172, .106, 2.316, .088)
+    shell.box(white, -4.132, 1.17, -5.172, .106, 2.316, .088)
     for (let i = 0; i < 6; i++) shell.box(white, -3.04, .329 + i * .35, -5.259, .89, .021, .022)
     for (const x of [-5.88, -4.63, -1.56, .045, 1.54, 4.7]) {
       const width = x === 4.7 ? 2.45 : 1.01
