@@ -1,4 +1,6 @@
 import * as T from 'three'
+import {cushion as pillowForm,cloth,seam} from './textiles'
+import {reflect} from './reflections'
 import { Kit, type Finish, glass, half, ink, lamp, oak, pool, steel, walnut, white } from './kit'
 import {
   appliances, cushion, darkWood, ivory, marble, medallions, print,
@@ -19,26 +21,19 @@ export function living(k: Kit) {
   const s = k.at(-1.14, 0, 4.1, Math.PI)
   s.shade(0, 0, 3.9, 1.84)
   legs(s, 2, .24, .66, .056, walnut)
-  s.box('#126162', 0, .27, 0, 2.38, .26, .9, .09)
+  const velvet=cloth('#437c7b')
+  s.box('#285b5e', 0, .27, 0, 2.38, .26, .9, .09)
   for (let i = -1; i <= 1; i++) {
-    s.box('#357e7e', i * .66, .46, .067, .65, .21, .78, .087)
+    s.box(velvet,i*.66,.46,.067,.65,.21,.78,.072)
+    seam(s.at(i*.66,0,.067),cloth('#61928e'),.651,.794,.504)
     for (let j = -1; j <= 1; j++) {
-      s.box('#477f7f', i * .66 + j * .22, .77, -.307, .236, .74, .31, .087).rotation.x = -.13
+      s.box(velvet, i * .66 + j * .22, .77, -.307, .236, .74, .31, .087).rotation.x = -.13
     }
   }
   for (const side of [-1, 1]) {
-    s.box('#25817e', side * 1.12, .52, 0, .238, .51, .91, .1)
-    const pillow = s.box(
-      side === 1 ? cushion : weave,
-      side * .794,
-      .817,
-      .02,
-      .5,
-      .5,
-      .2,
-      .095,
-    )
-    pillow.rotation.set(-.25, side * -.35, side * .23)
+    s.box(velvet, side * 1.12, .52, 0, .238, .51, .91, .1)
+    const throwPillow=pillowForm(s,side*.763,.795,.004,.477,.445,side===1?cushion:weave,side*.21)
+    throwPillow.rotation.y=-side*.316
     const end = s.at(side * 1.57, 0, side > 0 ? -.012 : .094)
     legs(end, .493, .631, .432, .017)
     end.box(tabletop, 0, .62, 0, .561, .083, .54, .009)
@@ -46,8 +41,18 @@ export function living(k: Kit) {
       end.tube(ink, 0, .684, 0, .119, .042)
       end.tube(ink, 0, 1.05, 0, .022, .765)
       for (const y of [.855, 1.095, 1.29]) end.ball('#292725', 0, y, 0, .056, .13, .056, 2)
-      end.tube(lamp, 0, 1.52, 0, .24, .29, .267, 36)
-    } else end.tube(glass, 0, .792, 0, .061, .261)
+      end.tube(lamp,0,1.52,0,.248,.295,.273,36)
+      for(const side of [-1,1])end.ring('#d3b682',0,1.52+side*.144,0,.261-side*.012,.005).rotation.x=half
+    } else {
+      end.tube(glass, 0, .792, 0, .061, .261)
+      end.ring(steel,0,.92,0,.058,.003).rotation.x=half
+      for(let j=0;j<5;j++) {
+        const sprig=end.at(0,.693,0,j*2.4)
+        const h=.332+.072*Math.sin(7*j)
+        sprig.beam('#808155',[0,0,0],[.064,h,0],.002)
+        sprig.ball('#738156',.068,h,0,.017,.046,.009).rotation.z=-.52
+      }
+    }
   }
   const table = k.at(-.889, 0, 2.627)
   table.shade(0, 0, 2.37, 1.53)
@@ -57,6 +62,7 @@ export function living(k: Kit) {
   }
   table.box(darkWood, 0, .421, 0, 1.4, .226, .82, .012)
   table.box(darkWood, 0, .54, 0, 1.413, .027, .837, .006)
+  for(const z of [-.206,0,.206])table.box('#51311e',0,.555,z,1.39,.003,.005)
   table.box(ink, .44, .575, -.18, .075, .04, .19, .016).rotation.y = .26
   const console = k.at(-4.295, 0, 2.9, half)
   console.shade(0, 0, 2.44, .82)
@@ -75,7 +81,10 @@ export function living(k: Kit) {
 export function tvWall(k: Kit) {
   k.box(timber, -1, 1.295, .745, 2.16, 2.59, .035)
   k.box(ink, -1, 1.79, .85, 1.74, 1.01, .127, .037)
+  for(const x of [-1.3,-.7])k.box(ink,x,1.75,.797,.067,.669,.095)
   k.box(screen, -1, 1.79, .922, 1.68, .944, .015)
+  reflect(k,new T.PlaneGeometry(1.68,.944),-1,1.79,.933,['living-room'],.18)
+  k.box('#78807d',-1,1.302,.931,.063,.007,.007)
   for (const x of [-1.16, -.889]) {
     k.beam(ink, [x, 1.32, .853], [x + .023, 1.06, .781], .005)
     k.beam(ink, [x + .023, 1.06, .781], [x + .021, .994, .781], .005)
@@ -217,7 +226,14 @@ export function firstBedroom(k: Kit) {
     caster.ball(ink, .225, .047, 0, .031, .034, .026)
   }
   seat.box(wood, 0, .447, 0, .398, .048, .359, .022)
-  seat.box(wood, 0, .624, .157, .423, .381, .068, .033).rotation.x = .108
+  const back = new T.BoxGeometry(.38,.366,.021,16,6,1)
+  const vertices = back.attributes.position
+  for (let i=0; i<vertices.count; i++) {
+    const u=vertices.getX(i)/.19, v=vertices.getY(i)/.183
+    vertices.setXYZ(i, u*(.164-.021*v), .177*v-.014*v*u*u, vertices.getZ(i)-.041*u*u)
+  }
+  back.computeVertexNormals()
+  seat.part(back, wood, 0,.648,.194).rotation.x=.13
   const chair = k.at(4.42, 0, -.564, -half - .322)
   legs(chair, .37, .45, .34, .023, oak)
   chair.tube(oak, 0, .461, 0, .254, .05)
@@ -247,11 +263,11 @@ function cover(k: Kit, gold: boolean) {
     const foot = Math.max(0, v - 2.14)
     const excess = Math.hypot(side, foot)
     const fold = .014 * Math.sin(34 * u + 9 * v) + .012 * Math.cos(24 * v - 4 * u)
-    const wave = (.12 + excess * 1.25) * fold
+    const wave = (.19 + excess * 1.57) * fold
     const turn = (distance: number) => .137 * Math.tanh(distance / .137)
     const x = u - Math.sign(u) * (side - turn(side)) + wave * side * 3
     const z = v - foot + turn(foot) + wave * foot * 3
-    const y = .728 - (excess - turn(excess)) + wave + .016 * Math.cos(8 * u + 3 * v)
+    const y = .705 - (excess - turn(excess)) + wave + .016 * Math.cos(8 * u + 3 * v)
     p.setXYZ(i, x, y, z)
   }
   cloth.computeVertexNormals()
@@ -265,7 +281,7 @@ function bed(k: Kit, gold: boolean) {
   k.box(white, 0, .523, 1.15, 1.61, .296, 2.15, .092)
   cover(k, gold)
   for (const side of [-1, 1]) {
-    const pillow = k.box(weave, side * .367, .93, .353, .713, .448, .201, .077)
+    const pillow = pillowForm(k,side*.367,.913,.362,.727,.431,gold?weave:cloth('#eee5cf'))
     pillow.rotation.set(-.317, .056 * side, .032 * side)
     const end = k.at(side * 1.08, 0, .371)
     end.shade(0, 0, .896)
@@ -275,8 +291,13 @@ function bed(k: Kit, gold: boolean) {
       end.ball(ink, 0, .494, .228, .016)
       for (const y of [.119, .291]) end.box(walnut, 0, y, .19, .39, .021, .022)
     } else {
-      end.box(gold ? wood : '#151415', 0, .317, 0, .451, .569, .473, .012)
-      end.box(gold ? wood : ink, 0, .608, 0, .47, .026, .484)
+      const width=gold?.57:.448
+      end.box(gold?wood:'#151415',0,.317,0,width,.569,.473,.012)
+      for(const y of [.178,.449]){
+        end.box(gold?wood:ink,0,y,.239,width-.014,.263,.02,.006)
+        end.box(gold?walnut:steel,0,y+.083,.26,.105,.01,.022)
+      }
+      end.box(gold ? wood : ink, 0, .608, 0, width+.019, .026, .484)
       end.tube(gold ? oak : white, 0, .634, 0, .079, .031)
       if (gold) {
         end.tube(oak, 0, .763, 0, .017, .282)

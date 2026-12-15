@@ -1,3 +1,4 @@
+import { palm, groundCover } from './outdoors'
 import { Kit, randomSeries, walnut, ink, steel, white, lamp, half } from './kit'
 
 const random = randomSeries()
@@ -17,31 +18,6 @@ function tree(k: Kit, h: number) {
       b.ball(pick(), x + random() - .5, y + random() * .87 - .47, random() - .5, .372, .482, .445, 0)
   }
   k.ball('#759e47', 0, h * .89, 0, .912, .937, .903)
-}
-function palm(k: Kit, h: number) {
-  k.shade(0, 0, 2.45, 2.45, -.068)
-  k.beam('#967054', [0, -.089, 0], [.268, h, 0], .178, .103)
-  for (let i = 0; i < 17; i++)
-    k.tube('#b08453', (.268 * i) / 17, (h * i) / 17, 0, .179 - i * .004, .074, .165 - i * .004, 8)
-  for (let j = 0; j < 12; j++) {
-    const b = k.at(.268, h, 0, j * 2.4)
-    const rise = .279 + random() * .701
-    const color = ['#608b36', '#3d8646', '#75ac47', '#9ebb42'][j % 4]
-    for (let i = 0; i < 9; i++) {
-      const t = i / 9,
-        y = rise * 2 * t - 1.36 * t * t
-      const w = .266 * Math.sin(t * Math.PI) + .066
-      b.box(color, t * 1.64, y, 0, .261, .059, w).rotation.z = rise - 1.44 * t
-      for (const side of [-1, 1])
-        b.beam(
-          color,
-          [t * 1.64, y, 0],
-          [t * 1.64 + .18, y - .112, side * w],
-          .103 * (1 - t * .663),
-          .015,
-        )
-    }
-  }
 }
 function shrub(k: Kit, x: number, z: number, size: number, flowers = false) {
   k.shade(x, z, size * 3.35, size * 2.79, -.068)
@@ -99,12 +75,15 @@ export function garden() {
     drive = new Kit()
   ground.box('#987a56', 0, -.533, .372, 14.59, .887, 16.917, .331)
   ground.box('#839c49', 0, -.234, .372, 14.636, .28, 16.972, .136)
-  ground.box('#93b86b', 0, -.151, .372, 14.622, .151, 16.961, .073)
+  ground.box(groundCover('#86ad52','grass',9,10), 0, -.151, .372, 14.622, .151, 16.961, .073)
+  const mulch = groundCover('#825434','wood',1,8)
+  for (const x of [-5.84,5.82]) ground.box(mulch,x,-.079,-1,.85,.026,12)
+  const paving = groundCover('#c8c3b6','stone',2,1)
   // Two concrete pours in an L, with narrow expansion joints.
   for (let i = 0; i < 2; i++)
-    ground.box('#ccc6b9', -4.02, -.071, 5.88 + i * 1.96, 4.57, .087, 1.95, .035)
+    ground.box(paving, -4.02, -.071, 5.88 + i * 1.96, 4.57, .087, 1.95, .035)
   for (let i = 0; i < 2; i++)
-    ground.box('#d9d2c3', -.347 + i * 2.77, -.071, 6.22, 2.73, .087, 1.88, .034)
+    ground.box(paving, -.347 + i * 2.77, -.071, 6.22, 2.73, .087, 1.88, .034)
   ground.box('#d0cbc1', -1.62, -.063, 5.09, 2.22, .08, .7)
   for (let i = 0; i < 390; i++) {
     const x = random() * 14 - 7,

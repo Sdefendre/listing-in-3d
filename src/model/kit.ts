@@ -1,15 +1,20 @@
 import * as T from 'three'
+import { Reflector } from 'three/addons/objects/Reflector.js'
+import { metal, finish as grain } from './surface'
 import type { Occlusion } from './occlusion'
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
 
 export type Finish = string | T.Material
-const plain = new T.MeshLambertMaterial({ vertexColors: true })
+const plain = new T.MeshStandardMaterial({ vertexColors: true, roughness: 0.74 })
 export const lamp = new T.MeshLambertMaterial({ color: 0xffefcf, emissive: 0xffc16c })
-export const glass = new T.MeshPhongMaterial({
+export const glass = new T.MeshStandardMaterial({
+  metalness: 0.32,
+  roughness: 0.094,
+  envMapIntensity: 1.28,
   color: 0xc9e5e1,
   transparent: true,
-  opacity: 0.1,
+  opacity: 0.168,
   depthWrite: false,
   side: T.DoubleSide,
 })
@@ -65,7 +70,9 @@ pool.map = texture((c) => {
 // retaining separate batches only for surfaces that can be cut away together.
 export class Kit {
   root = new T.Group()
-  private part(geo: T.BufferGeometry, finish: Finish, x: number, y: number, z: number) {
+  part(geo: T.BufferGeometry, finish: Finish, x: number, y: number, z: number) {
+    if (finish === steel) finish = metal
+    if (finish === oak || finish === walnut) finish = grain(finish, 'wood', 0.55)
     const mesh = new T.Mesh(geo, typeof finish === 'string' ? plain : finish)
     mesh.position.set(x, y, z)
     if (typeof finish === 'string') {
@@ -113,15 +120,21 @@ export class Kit {
     return mesh
   }
   bake(occlusion?: Occlusion) {
+    const panels: Reflector[] = []
     const batches = new Map<T.Material, T.BufferGeometry[]>()
     this.root.updateMatrixWorld()
     this.root.traverse((obj) => {
       if (!(obj instanceof T.Mesh)) return
+      if (obj instanceof Reflector) {
+        obj.matrixWorld.decompose(obj.position, obj.quaternion, obj.scale)
+        panels.push(obj)
+        return
+      }
       const m = obj.material
       const geo = obj.geometry.index ? obj.geometry.toNonIndexed() : obj.geometry
       if (m === plain) geo.deleteAttribute('uv')
       geo.applyMatrix4(obj.matrixWorld)
-      occlusion?.add(geo, m)
+      occlusion?.add(geo, m, obj.geometry.name !== 'drape')
       if (!batches.has(m)) batches.set(m, [])
       batches.get(m)!.push(geo)
     })
@@ -131,6 +144,7 @@ export class Kit {
       mesh.castShadow = mesh.receiveShadow = !material.transparent
       group.add(mesh)
     }
+    for (const panel of panels) group.add(panel)
     this.root.clear()
     return group
   }
