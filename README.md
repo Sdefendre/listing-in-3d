@@ -60,7 +60,7 @@ Each pair shows the listing photo on the left and the matching Day camera on the
 
 The [comparison index](docs/media/realism-2/) links all 38 room pairs and the 24 desktop and phone screens from before and after the lighting and materials update. Parking is visible in Orlando’s overview and has no separate camera.
 
-The [three-home gallery](docs/media/three-stays/) includes the original live landing page, the new picker, all three cutaways and the new room cards. The [earlier Orlando gallery](docs/media/realism/) contains nine more photo comparisons. The [MP4](docs/media/tour.mp4) and [GIF](docs/media/tour.gif) show the earlier Orlando cutaway.
+The [three-home gallery](docs/media/three-stays/) shows the Orlando landing page, the home picker, all three cutaways and the room cards. The landing page and picker were recaptured with the updated photos. The [earlier Orlando gallery](docs/media/realism/) contains nine more photo comparisons. The [MP4](docs/media/tour.mp4) and [GIF](docs/media/tour.gif) follow the Orlando tour from the landing page to the living room and back to the night overview.
 
 ## How it was made
 
